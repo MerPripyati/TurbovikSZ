@@ -15,10 +15,10 @@
   }
 
   body {
-    min-height: 100vh;
-    background: radial-gradient(circle at 50% 15%, #111b2e 0%, #090e17 55%, #05080f 100%);
+    background: radial-gradient(circle at 50% 15%, #090e17 0%, #05080e 100%);
     color: #f8fafc;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -28,7 +28,6 @@
     position: relative;
   }
 
-  /* Снегопад */
   .snow-container {
     position: fixed;
     inset: 0;
@@ -40,25 +39,38 @@
   .snowflake {
     position: absolute;
     top: -30px;
-    color: rgba(255, 255, 255, 0.35);
-    animation: fall linear infinite;
+    color: #ffffff;
+    opacity: 0.45;
+    animation: snowfall linear infinite;
   }
 
-  .snowdot {
+  .snow-dot {
     position: absolute;
     top: -15px;
-    background: rgba(255, 255, 255, 0.45);
+    background: #ffffff;
     border-radius: 50%;
-    box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
-    animation: fall linear infinite;
+    opacity: 0.4;
+    animation: snowfall linear infinite;
   }
 
-  @keyframes fall {
-    0% { transform: translateY(-20px) rotate(0deg); }
-    100% { transform: translateY(105vh) rotate(360deg); }
+  @keyframes snowfall {
+    0% {
+      transform: translateY(0) translateX(0) rotate(0deg);
+    }
+    25% {
+      transform: translateY(27vh) translateX(18px) rotate(90deg);
+    }
+    50% {
+      transform: translateY(55vh) translateX(-14px) rotate(180deg);
+    }
+    75% {
+      transform: translateY(82vh) translateX(16px) rotate(270deg);
+    }
+    100% {
+      transform: translateY(108vh) translateX(0) rotate(360deg);
+    }
   }
 
-  /* Обёртка */
   .wrapper {
     position: relative;
     z-index: 1;
@@ -69,52 +81,65 @@
     align-items: center;
   }
 
-  /* Гирлянда над карточкой */
   .garland {
-    width: 92%;
+    width: 94%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    padding: 0 6px;
+    margin-bottom: 18px;
+    padding: 0 8px;
   }
 
   .bulb {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    animation: glow 1.8s infinite alternate;
+    animation: blink 2.2s infinite alternate;
   }
 
-  .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
-  .bulb:nth-child(4n+2) { background: #eab308; box-shadow: 0 0 8px #eab308; animation-delay: 0.45s; }
-  .bulb:nth-child(4n+3) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.9s; }
-  .bulb:nth-child(4n+4) { background: #3b82f6; box-shadow: 0 0 8px #3b82f6; animation-delay: 1.35s; }
+  .bulb:nth-child(4n+1) {
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444, 0 0 14px rgba(239, 68, 68, 0.7);
+    animation-delay: 0s;
+  }
+  .bulb:nth-child(4n+2) {
+    background: #f59e0b;
+    box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.7);
+    animation-delay: 0.55s;
+  }
+  .bulb:nth-child(4n+3) {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981, 0 0 14px rgba(16, 185, 129, 0.7);
+    animation-delay: 1.1s;
+  }
+  .bulb:nth-child(4n+4) {
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.7);
+    animation-delay: 1.65s;
+  }
 
-  @keyframes glow {
-    0% { opacity: 0.45; transform: scale(0.9); }
+  @keyframes blink {
+    0% { opacity: 0.45; transform: scale(0.92); }
     100% { opacity: 1; transform: scale(1.12); }
   }
 
-  /* Основная карточка */
   .card {
     width: 100%;
     background: #131c2e;
-    border: 1px solid #23314d;
+    border: 1px solid #24324d;
     border-radius: 20px;
-    padding: 20px 24px 18px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    padding: 22px 24px 20px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
-  /* Шапка */
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
 
-  .title-box {
+  .title-group {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -124,51 +149,51 @@
     font-size: 28px;
     color: #38bdf8;
     filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+    line-height: 1;
   }
 
   .subtitle {
     font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     color: #38bdf8;
     text-transform: uppercase;
     margin-bottom: 2px;
   }
 
-  .main-title {
+  .title {
     font-size: 21px;
     font-weight: 800;
     color: #ffffff;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.01em;
   }
 
   .gold-badge {
-    background: #23211a;
-    border: 1px solid #855e18;
-    color: #fbbf24;
-    padding: 8px 14px;
+    background: #1b222c;
+    border: 1px solid #594418;
     border-radius: 12px;
-    font-weight: 700;
-    font-size: 14px;
+    padding: 8px 14px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    box-shadow: 0 0 15px rgba(251, 191, 36, 0.12);
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fbbf24;
+    box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.12);
   }
 
-  /* Сетка 5x6 с квадратными ячейками */
   .board-container {
     background: #0d1422;
-    border: 1px solid #1e293b;
+    border: 1px solid #1e2b42;
     border-radius: 16px;
-    padding: 14px 16px 16px 10px;
-    margin-bottom: 14px;
+    padding: 14px 18px 18px 12px;
+    margin-bottom: 16px;
   }
 
   .col-headers {
     display: grid;
     grid-template-columns: 26px repeat(6, 1fr);
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 8px;
     text-align: center;
     font-size: 12px;
@@ -176,17 +201,16 @@
     color: #64748b;
   }
 
-  .grid-rows {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
   .grid-row {
     display: grid;
     grid-template-columns: 26px repeat(6, 1fr);
-    gap: 8px;
+    gap: 10px;
     align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .grid-row:last-child {
+    margin-bottom: 0;
   }
 
   .row-label {
@@ -196,12 +220,11 @@
     color: #64748b;
   }
 
-  /* Ячейка — строгий квадрат 1:1 */
   .cell {
     aspect-ratio: 1 / 1;
     width: 100%;
-    background: #1a2436;
-    border: 1.5px solid #2a3954;
+    background: #182338;
+    border: 1.5px solid #283854;
     border-radius: 12px;
     position: relative;
     display: flex;
@@ -209,44 +232,42 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
-    outline: none;
+    transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    outline: none !important;
   }
 
   .cell:hover {
-    background: #212e45;
-    border-color: #475569;
     transform: translateY(-1px);
+    border-color: #47628f;
+    background: #1d2a42;
   }
 
-  .cell:focus, .cell:active {
-    outline: none;
+  .cell:focus, .cell:active, .cell:focus-visible {
+    outline: none !important;
   }
 
-  /* Подсветка схемы покрытия */
   .cell.scheme-target {
     border: 2px solid #10b981;
-    box-shadow: inset 0 0 12px rgba(16, 185, 129, 0.2), 0 0 10px rgba(16, 185, 129, 0.15);
+    background: #142b34;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.18), inset 0 0 10px rgba(16, 185, 129, 0.08);
   }
 
-  /* Подсветка креста при наведении */
-  .cell.cross-highlight {
-    border-color: #38bdf8;
-    background: #1e2f47;
+  .cell.hover-cross {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
   }
 
-  /* Бейдж номера шага схемы */
   .step-badge {
     position: absolute;
-    top: 4px;
-    right: 4px;
-    background: #10b981;
-    color: #042f2e;
+    top: 5px;
+    right: 5px;
+    background: #065f46;
+    color: #6ee7b7;
+    border: 1px solid #10b981;
     font-size: 10px;
     font-weight: 800;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 3px;
+    width: 17px;
+    height: 17px;
     border-radius: 5px;
     display: flex;
     align-items: center;
@@ -258,112 +279,103 @@
     font-size: 16px;
     font-weight: 800;
     color: #f8fafc;
-    line-height: 1;
+    line-height: 1.1;
   }
 
-  .cell-prob.zero {
+  .cell.prob-zero .cell-prob {
     color: #475569;
   }
 
-  .cell-prob.high {
-    color: #34d399;
-    text-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+  .cell.prob-high {
+    border-color: #f59e0b;
+    background: #282422;
   }
 
-  .cell-prob.certain {
+  .cell.prob-high .cell-prob {
     color: #fbbf24;
-    text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+  }
+
+  .cell.prob-sure {
+    border-color: #10b981;
+    background: #11332b;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+  }
+
+  .cell.prob-sure .cell-prob {
+    color: #34d399;
   }
 
   .cell-coord {
     position: absolute;
-    bottom: 4px;
-    right: 6px;
+    bottom: 5px;
+    right: 7px;
     font-size: 10px;
     font-weight: 600;
     color: #64748b;
   }
 
-  /* Состояния открытых клеток */
+  /* Opened states */
   .cell.state-miss {
-    background: #121927;
-    border-color: #1e293b;
-  }
-  .cell.state-miss .cell-icon {
-    font-size: 24px;
-    color: #38bdf8;
-    opacity: 0.85;
+    background: #111827;
+    border-color: #1f2937;
   }
 
   .cell.state-frame {
-    background: #261a14;
+    background: #2b1d16;
     border: 2px solid #f97316;
-    box-shadow: inset 0 0 12px rgba(249, 115, 22, 0.25);
-  }
-  .cell.state-frame .cell-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #fb923c, #ea580c);
-    box-shadow: 0 0 10px rgba(249, 115, 22, 0.5);
+    box-shadow: inset 0 0 12px rgba(249, 115, 22, 0.22);
   }
 
   .cell.state-gold {
-    background: #272112;
+    background: #2b2312;
     border: 2px solid #eab308;
-    box-shadow: inset 0 0 14px rgba(234, 179, 8, 0.3);
-  }
-  .cell.state-gold .cell-icon {
-    font-size: 26px;
-    filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6));
+    box-shadow: 0 0 15px rgba(234, 179, 8, 0.25), inset 0 0 12px rgba(234, 179, 8, 0.2);
   }
 
   .cell.state-gold-frame {
-    background: linear-gradient(135deg, #2b2111 0%, #2c1711 100%);
+    background: linear-gradient(135deg, #2e2212 0%, #331912 100%);
     border: 2px solid #f97316;
-    box-shadow: inset 0 0 14px rgba(249, 115, 22, 0.35), 0 0 10px rgba(234, 179, 8, 0.25);
-  }
-  .cell.state-gold-frame .cell-icon {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    font-size: 20px;
-  }
-  .mini-frame {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    background: linear-gradient(135deg, #fb923c, #ea580c);
-    display: inline-block;
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.32), inset 0 0 12px rgba(234, 179, 8, 0.28);
   }
 
-  /* Плашка подсказки */
-  .hint-box {
-    background: #101d24;
-    border: 1px solid #183834;
-    border-radius: 12px;
-    padding: 10px 14px;
+  .state-icon {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .state-dual {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 3px;
+    font-size: 19px;
+    line-height: 1;
+  }
+
+  .tip-box {
+    background: #102027;
+    border: 1px solid #1b3a44;
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
     font-size: 12.5px;
-    line-height: 1.4;
+    line-height: 1.45;
     color: #cbd5e1;
   }
 
-  .hint-tree {
-    font-size: 18px;
+  .tip-tree {
+    font-size: 20px;
     flex-shrink: 0;
   }
 
-  .hint-highlight {
+  .tip-highlight {
     color: #34d399;
     font-weight: 700;
   }
 
-  /* Кнопки управления */
-  .btn-row {
+  .actions-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
@@ -373,17 +385,16 @@
   .btn {
     border: none;
     border-radius: 12px;
-    padding: 12px 16px;
+    padding: 13px 16px;
     font-size: 14px;
     font-weight: 700;
-    color: #ffffff;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     transition: transform 0.1s ease, filter 0.15s ease;
-    outline: none;
+    outline: none !important;
   }
 
   .btn:hover {
@@ -396,53 +407,56 @@
   }
 
   .btn-undo {
-    background: #273449;
-    border: 1px solid #364763;
+    background: #232f46;
+    color: #e2e8f0;
+    border: 1px solid #334463;
   }
 
   .btn-reset {
-    background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+    background: #dc2626;
+    color: #ffffff;
     box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
   }
 
   .btn-scheme {
     width: 100%;
-    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+    color: #ffffff;
     box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
-  .footer-note {
+  .footer-hint {
     text-align: center;
-    font-size: 11.5px;
+    font-size: 12px;
     color: #64748b;
   }
 
-  /* Модальное окно */
-  .modal-backdrop {
+  /* Modal */
+  .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(5, 8, 15, 0.78);
+    background: rgba(3, 7, 15, 0.78);
     backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 100;
     padding: 16px;
+    z-index: 50;
   }
 
-  .modal-backdrop.active {
+  .modal-overlay.open {
     display: flex;
   }
 
   .modal {
-    background: #131c2e;
-    border: 1px solid #2a3954;
-    border-radius: 20px;
     width: 100%;
     max-width: 440px;
+    background: #131c2e;
+    border: 1px solid #2a3a59;
+    border-radius: 20px;
     padding: 20px;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
   }
 
   .modal-header {
@@ -461,7 +475,7 @@
   .modal-close {
     width: 32px;
     height: 32px;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #1e293b;
     border: 1px solid #334155;
     color: #94a3b8;
@@ -481,25 +495,26 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    margin-bottom: 12px;
   }
 
-  .option-card {
-    background: #192338;
-    border: 1.5px solid #2b3a55;
+  .option-btn {
+    background: #182338;
+    border: 1.5px solid #2b3c5c;
     border-radius: 14px;
     padding: 12px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     cursor: pointer;
-    transition: all 0.12s ease;
     text-align: left;
+    transition: border-color 0.15s ease, background 0.15s ease;
   }
 
-  .option-card:hover {
-    background: #202d47;
-    border-color: #475569;
-    transform: translateY(-1px);
+  .option-btn:hover {
+    background: #1e2c46;
+    border-color: #4b6799;
   }
 
   .option-left {
@@ -509,47 +524,38 @@
   }
 
   .option-icon {
-    width: 36px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
+    font-size: 26px;
+    width: 34px;
+    text-align: center;
     flex-shrink: 0;
   }
 
-  .opt-square {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #fb923c, #ea580c);
-    box-shadow: 0 0 8px rgba(249, 115, 22, 0.5);
-  }
-
-  .opt-square-sm {
-    width: 18px;
-    height: 18px;
-    border-radius: 4px;
-    background: linear-gradient(135deg, #fb923c, #ea580c);
-    margin-top: 2px;
+  .option-icon-dual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 18px;
+    line-height: 1.05;
+    width: 34px;
+    flex-shrink: 0;
   }
 
   .option-name {
     font-size: 15px;
     font-weight: 700;
-    color: #ffffff;
+    color: #f8fafc;
     margin-bottom: 2px;
   }
 
   .option-desc {
     font-size: 12px;
     color: #94a3b8;
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
   .key-cap {
-    background: #26334d;
-    border: 1px solid #3b4d6e;
+    background: #24324d;
+    border: 1px solid #3b4f75;
     color: #cbd5e1;
     font-size: 12px;
     font-weight: 700;
@@ -562,13 +568,12 @@
     flex-shrink: 0;
   }
 
-  .btn-clear-cell {
-    margin-top: 12px;
+  .clear-btn {
     width: 100%;
-    background: #1a2438;
-    border: 1px solid #2e3e5c;
+    background: #1c263b;
+    border: 1px solid #2f3f5e;
     border-radius: 12px;
-    padding: 11px;
+    padding: 12px;
     color: #cbd5e1;
     font-size: 14px;
     font-weight: 700;
@@ -579,9 +584,19 @@
     gap: 8px;
   }
 
-  .btn-clear-cell:hover {
-    background: #23304a;
+  .clear-btn:hover {
+    background: #24314c;
     color: #ffffff;
+  }
+
+  @media (max-width: 500px) {
+    .card { padding: 16px 14px; }
+    .board-container { padding: 10px 10px 12px 6px; }
+    .col-headers, .grid-row { gap: 6px; grid-template-columns: 20px repeat(6, 1fr); }
+    .cell-prob { font-size: 13px; }
+    .cell-coord { font-size: 8.5px; bottom: 3px; right: 4px; }
+    .step-badge { width: 14px; height: 14px; font-size: 9px; top: 3px; right: 3px; }
+    .title { font-size: 18px; }
   }
 </style>
 </head>
@@ -594,16 +609,16 @@
 
   <div class="card">
     <div class="header">
-      <div class="title-box">
+      <div class="title-group">
         <div class="snow-icon">❄️</div>
         <div>
           <div class="subtitle">STALZONE • НОВОГОДНИЙ ИВЕНТ</div>
-          <div class="main-title">Эмулятор Турбовика</div>
+          <div class="title">Эмулятор Турбовика</div>
         </div>
       </div>
       <div class="gold-badge">
         <span>👑</span>
-        <span id="goldCounter">Золото: 0 / 4</span>
+        <span>Золото: <span id="goldCount">0</span> / 4</span>
       </div>
     </div>
 
@@ -612,45 +627,35 @@
         <div></div>
         <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
       </div>
-      <div class="grid-rows" id="gridBoard"></div>
+      <div id="gridContainer"></div>
     </div>
 
-    <div class="hint-box" id="hintBox">
-      <div class="hint-tree">🎄</div>
-      <div id="hintText"></div>
+    <div class="tip-box">
+      <div class="tip-tree">🎄</div>
+      <div id="tipText"></div>
     </div>
 
-    <div class="btn-row">
-      <button class="btn btn-undo" id="btnUndo" onclick="undoMove()">
-        <span>↩️</span> Отмена (Z)
-      </button>
-      <button class="btn btn-reset" id="btnReset" onclick="resetBoard()">
-        <span>🎲</span> Новая карта
-      </button>
+    <div class="actions-row">
+      <button class="btn btn-undo" id="btnUndo" type="button">↩️ Отмена (Z)</button>
+      <button class="btn btn-reset" id="btnReset" type="button">🎲 Новая игра</button>
     </div>
 
-    <button class="btn btn-scheme" id="btnScheme" onclick="cycleScheme()">
-      <span>🧭</span> <span id="schemeBtnText">Схема 100% покрытия: Вариант А (8 ходов • 30/30)</span>
-    </button>
+    <button class="btn btn-scheme" id="btnScheme" type="button"></button>
 
-    <div class="footer-note">
-      Клик по клетке — выбери результат (клавиши 1, 2, 3, 4, Z)
-    </div>
+    <div class="footer-hint">Клик по клетке — выбери результат (клавиши 1, 2, 3, 4, Z)</div>
   </div>
 </div>
 
-<!-- Модальное окно -->
-<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+<div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title" id="modalTitle">Клетка (1, 2) — что выпало?</div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-title" id="modalTitle">Клетка (1, 1) — что выпало?</div>
+      <button class="modal-close" id="modalClose" type="button">✕</button>
     </div>
-
     <div class="option-list">
-      <button class="option-card" onclick="selectState('miss')">
+      <button class="option-btn" data-val="miss" type="button">
         <div class="option-left">
-          <div class="option-icon" style="color:#38bdf8;">❄️</div>
+          <div class="option-icon">❄️</div>
           <div>
             <div class="option-name">Мимо (пусто, без рамки)</div>
             <div class="option-desc">В этой клетке и по кресту (+) золота нет</div>
@@ -659,9 +664,9 @@
         <div class="key-cap">1</div>
       </button>
 
-      <button class="option-card" onclick="selectState('frame')">
+      <button class="option-btn" data-val="frame" type="button">
         <div class="option-left">
-          <div class="option-icon"><div class="opt-square"></div></div>
+          <div class="option-icon">🟧</div>
           <div>
             <div class="option-name">Голд рамка (без золота)</div>
             <div class="option-desc">Тут пусто, но рядом (⬆️⬇️⬅️➡️) есть золото</div>
@@ -670,7 +675,7 @@
         <div class="key-cap">2</div>
       </button>
 
-      <button class="option-card" onclick="selectState('gold')">
+      <button class="option-btn" data-val="gold" type="button">
         <div class="option-left">
           <div class="option-icon">👑</div>
           <div>
@@ -681,11 +686,11 @@
         <div class="key-cap">3</div>
       </button>
 
-      <button class="option-card" onclick="selectState('gold_frame')">
+      <button class="option-btn" data-val="gold-frame" type="button">
         <div class="option-left">
-          <div class="option-icon">
+          <div class="option-icon-dual">
             <span>👑</span>
-            <span class="opt-square-sm"></span>
+            <span>🟧</span>
           </div>
           <div>
             <div class="option-name">Золото + Голд рамка!</div>
@@ -696,8 +701,9 @@
       </button>
     </div>
 
-    <button class="btn-clear-cell" onclick="selectState(null)">
-      <span>🧹</span> Отмена (0)
+    <button class="clear-btn" id="btnClearCell" type="button">
+      <span>🧹</span>
+      <span>Отмена (0)</span>
     </button>
   </div>
 </div>
@@ -705,13 +711,8 @@
 <script>
   const ROWS = 5;
   const COLS = 6;
+  const TOTAL_CELLS = ROWS * COLS;
   const TOTAL_GOLD = 4;
-
-  // 0: empty, 1: miss, 2: frame, 3: gold, 4: gold_frame
-  let board = Array(ROWS * COLS).fill(0);
-  let history = [];
-  let selectedCell = null;
-  let currentSchemeIdx = 0;
 
   const SCHEMES = [
     {
@@ -727,43 +728,20 @@
       points: [[0,1], [0,4], [2,0], [2,2], [2,3], [2,5], [4,1], [4,4]]
     },
     {
-      name: "Классика 3×3 (4 хода)",
+      name: "Классика 2,2 (4 хода • 3×3)",
       points: [[1,1], [1,4], [3,1], [3,4]]
     }
   ];
 
-  // Генерация гирлянды и смешанного снегопада
-  function initDecor() {
-    const garland = document.getElementById('garland');
-    for (let i = 0; i < 20; i++) {
-      const b = document.createElement('div');
-      b.className = 'bulb';
-      garland.appendChild(b);
-    }
+  // State: null | 'miss' | 'frame' | 'gold' | 'gold-frame'
+  let board = Array(TOTAL_CELLS).fill(null);
+  let history = [];
+  let currentSchemeIdx = 0;
+  let activeCellIdx = null;
+  let probabilities = Array(TOTAL_CELLS).fill(0);
 
-    const snow = document.getElementById('snowContainer');
-    const chars = ['❄', '❅', '❆'];
-    for (let i = 0; i < 42; i++) {
-      const el = document.createElement('div');
-      const isFlake = i % 2 === 0;
-      if (isFlake) {
-        el.className = 'snowflake';
-        el.textContent = chars[i % chars.length];
-        el.style.fontSize = (10 + Math.random() * 10) + 'px';
-      } else {
-        el.className = 'snowdot';
-        const size = (2.5 + Math.random() * 3.5) + 'px';
-        el.style.width = size;
-        el.style.height = size;
-      }
-      el.style.left = (Math.random() * 100) + 'vw';
-      el.style.animationDuration = (9 + Math.random() * 12) + 's';
-      el.style.animationDelay = (-Math.random() * 18) + 's';
-      snow.appendChild(el);
-    }
-  }
-
-  function getOrthogonalNeighbors(idx) {
+  // Precompute orthogonal neighbors
+  const NEIGHBORS = Array.from({ length: TOTAL_CELLS }, (_, idx) => {
     const r = Math.floor(idx / COLS);
     const c = idx % COLS;
     const res = [];
@@ -772,331 +750,386 @@
     if (c > 0) res.push(r * COLS + (c - 1));
     if (c < COLS - 1) res.push(r * COLS + (c + 1));
     return res;
+  });
+
+  function initVisuals() {
+    // Garland
+    const garland = document.getElementById("garland");
+    for (let i = 0; i < 20; i++) {
+      const bulb = document.createElement("div");
+      bulb.className = "bulb";
+      garland.appendChild(bulb);
+    }
+
+    // Mixed snowflakes (carved + dots) with gentle swaying
+    const snowContainer = document.getElementById("snowContainer");
+    const flakes = ["❄", "❅", "❆"];
+    for (let i = 0; i < 36; i++) {
+      const el = document.createElement("div");
+      const isCarved = i % 2 === 0;
+      if (isCarved) {
+        el.className = "snowflake";
+        el.textContent = flakes[i % flakes.length];
+        el.style.fontSize = (10 + (i % 7) * 1.6) + "px";
+      } else {
+        el.className = "snow-dot";
+        const size = 3 + (i % 4);
+        el.style.width = size + "px";
+        el.style.height = size + "px";
+      }
+      el.style.left = ((i * 29) % 100) + "%";
+      el.style.animationDuration = (11 + (i % 9) * 1.8) + "s";
+      el.style.animationDelay = (-1 * (i * 1.3)) + "s";
+      snowContainer.appendChild(el);
+    }
   }
 
-  // Точный комбинаторный расчёт вероятностей с учётом креста (+) и "Золото + Голд рамка"
   function calculateProbabilities() {
-    const probs = Array(ROWS * COLS).fill(0);
     const knownGold = [];
     const forbidden = new Set();
-    const frameConstraints = []; // список массивов индексов, где должно быть >= 1 золота
+    const frameConstraints = []; // arrays of candidate cell indices where >= 1 gold must exist
 
-    for (let i = 0; i < ROWS * COLS; i++) {
+    for (let i = 0; i < TOTAL_CELLS; i++) {
       const st = board[i];
-      const neigh = getOrthogonalNeighbors(i);
+      if (!st) continue;
 
-      if (st === 1) { // miss
+      if (st === "miss") {
         forbidden.add(i);
-        neigh.forEach(n => forbidden.add(n));
-      } else if (st === 2) { // frame (no gold here, >=1 gold in neighbors)
+        NEIGHBORS[i].forEach(n => forbidden.add(n));
+      } else if (st === "frame") {
         forbidden.add(i);
-        frameConstraints.push(neigh);
-      } else if (st === 3) { // gold (no frame -> 0 gold in neighbors)
+        frameConstraints.push(NEIGHBORS[i]);
+      } else if (st === "gold") {
         knownGold.push(i);
-        neigh.forEach(n => forbidden.add(n));
-      } else if (st === 4) { // gold + frame (>=1 gold in neighbors)
+        NEIGHBORS[i].forEach(n => forbidden.add(n));
+      } else if (st === "gold-frame") {
         knownGold.push(i);
-        frameConstraints.push(neigh);
+        frameConstraints.push(NEIGHBORS[i]);
       }
     }
 
-    const remGold = TOTAL_GOLD - knownGold.length;
+    const remainingGold = TOTAL_GOLD - knownGold.length;
+    const probs = Array(TOTAL_CELLS).fill(0);
     knownGold.forEach(idx => { probs[idx] = 100; });
 
-    if (remGold <= 0) {
-      return probs;
+    if (remainingGold <= 0) {
+      probabilities = probs;
+      return;
     }
 
-    const candidates = [];
-    for (let i = 0; i < ROWS * COLS; i++) {
-      if (board[i] === 0 && !forbidden.has(i)) {
-        candidates.push(i);
-      }
-    }
-
-    if (candidates.length < remGold) {
-      // Фоллбэк при противоречивом вводе пользователя
-      const fallback = [];
-      for (let i = 0; i < ROWS * COLS; i++) {
-        if (board[i] === 0) fallback.push(i);
-      }
-      const p = fallback.length > 0 ? Math.round((remGold / fallback.length) * 100) : 0;
-      fallback.forEach(idx => probs[idx] = Math.min(100, p));
-      return probs;
-    }
-
-    // Фильтруем ограничения рамок только по неизвестным кандидатам
-    // (если рядом с рамкой уже стоит известное золото, условие рамки уже выполнено!)
+    // Filter frameConstraints against knownGold (already satisfied if any neighbor is knownGold)
     const activeConstraints = [];
-    for (const neigh of frameConstraints) {
-      const alreadySatisfied = neigh.some(n => board[n] === 3 || board[n] === 4);
-      if (!alreadySatisfied) {
-        const validNeigh = neigh.filter(n => board[n] === 0 && !forbidden.has(n));
-        activeConstraints.push(validNeigh);
+    let impossible = false;
+
+    for (const nbrs of frameConstraints) {
+      const alreadySatisfied = nbrs.some(n => knownGold.includes(n));
+      if (alreadySatisfied) continue;
+      const validCandidates = nbrs.filter(n => board[n] === null && !forbidden.has(n));
+      if (validCandidates.length === 0) {
+        impossible = true;
+        break;
+      }
+      activeConstraints.push(validCandidates);
+    }
+
+    const unknownPool = [];
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+      if (board[i] === null && !forbidden.has(i)) {
+        unknownPool.push(i);
       }
     }
 
-    // Если есть пустое ограничение — противоречие
-    if (activeConstraints.some(c => c.length === 0)) {
-      const p = Math.round((remGold / candidates.length) * 100);
-      candidates.forEach(idx => probs[idx] = p);
-      return probs;
+    if (impossible || unknownPool.length < remainingGold) {
+      // Fallback uniform over unknown non-forbidden cells if user entered contradictory state
+      if (unknownPool.length > 0) {
+        const p = Math.min(100, Math.round((remainingGold / unknownPool.length) * 100));
+        unknownPool.forEach(idx => { probs[idx] = p; });
+      }
+      probabilities = probs;
+      return;
     }
 
-    let validConfigs = 0;
-    const hitCounts = Array(ROWS * COLS).fill(0);
-    const currentPick = [];
+    // Exact combinatorial enumeration (C(<=26, <=4) <= 14,950 states — instant)
+    const counts = Array(TOTAL_CELLS).fill(0);
+    let totalValidWays = 0;
+    const chosen = [];
 
-    function backtrack(startIdx, leftToPick) {
-      if (leftToPick === 0) {
-        // Проверяем все активные рамки
+    function backtrack(startIdx, left) {
+      if (left === 0) {
         for (let c = 0; c < activeConstraints.length; c++) {
           const req = activeConstraints[c];
           let ok = false;
-          for (let j = 0; j < req.length; j++) {
-            if (currentPick.includes(req[j])) {
+          for (let k = 0; k < req.length; k++) {
+            if (chosen.includes(req[k])) {
               ok = true;
               break;
             }
           }
           if (!ok) return;
         }
-        validConfigs++;
-        for (let k = 0; k < currentPick.length; k++) {
-          hitCounts[currentPick[k]]++;
+        totalValidWays++;
+        for (let k = 0; k < chosen.length; k++) {
+          counts[chosen[k]]++;
         }
         return;
       }
 
-      for (let i = startIdx; i <= candidates.length - leftToPick; i++) {
-        currentPick.push(candidates[i]);
-        backtrack(i + 1, leftToPick - 1);
-        currentPick.pop();
+      for (let i = startIdx; i <= unknownPool.length - left; i++) {
+        chosen.push(unknownPool[i]);
+        backtrack(i + 1, left - 1);
+        chosen.pop();
       }
     }
 
-    backtrack(0, remGold);
+    backtrack(0, remainingGold);
 
-    if (validConfigs === 0) {
-      const p = Math.round((remGold / candidates.length) * 100);
-      candidates.forEach(idx => probs[idx] = p);
-      return probs;
+    if (totalValidWays > 0) {
+      for (let i = 0; i < unknownPool.length; i++) {
+        const idx = unknownPool[i];
+        probs[idx] = Math.round((counts[idx] / totalValidWays) * 100);
+      }
+    } else if (unknownPool.length > 0) {
+      const p = Math.min(100, Math.round((remainingGold / unknownPool.length) * 100));
+      unknownPool.forEach(idx => { probs[idx] = p; });
     }
 
-    for (const idx of candidates) {
-      probs[idx] = Math.round((hitCounts[idx] / validConfigs) * 100);
-    }
-
-    return probs;
+    probabilities = probs;
   }
 
   function render() {
-    const grid = document.getElementById('gridBoard');
-    grid.innerHTML = '';
+    calculateProbabilities();
 
-    const probs = calculateProbabilities();
-    const goldFound = board.filter(v => v === 3 || v === 4).length;
-    document.getElementById('goldCounter').textContent = `Золото: ${goldFound} / ${TOTAL_GOLD}`;
+    const foundGold = board.filter(v => v === "gold" || v === "gold-frame").length;
+    document.getElementById("goldCount").textContent = foundGold;
 
     const scheme = SCHEMES[currentSchemeIdx];
-    document.getElementById('schemeBtnText').textContent = `Схема 100% покрытия: ${scheme.name}`;
+    document.getElementById("btnScheme").textContent = "🧭 Схема 100% покрытия: " + scheme.name;
 
     const schemeMap = new Map();
     scheme.points.forEach(([r, c], idx) => {
       schemeMap.set(r * COLS + c, idx + 1);
     });
 
-    for (let r = 0; r < ROWS; r++) {
-      const rowDiv = document.createElement('div');
-      rowDiv.className = 'grid-row';
+    const gridContainer = document.getElementById("gridContainer");
+    gridContainer.innerHTML = "";
 
-      const label = document.createElement('div');
-      label.className = 'row-label';
-      label.textContent = r + 1;
-      rowDiv.appendChild(label);
+    for (let r = 0; r < ROWS; r++) {
+      const rowEl = document.createElement("div");
+      rowEl.className = "grid-row";
+
+      const rowLabel = document.createElement("div");
+      rowLabel.className = "row-label";
+      rowLabel.textContent = r + 1;
+      rowEl.appendChild(rowLabel);
 
       for (let c = 0; c < COLS; c++) {
         const idx = r * COLS + c;
         const st = board[idx];
-        const cell = document.createElement('div');
-        cell.className = 'cell';
+        const prob = probabilities[idx];
+        const stepNum = schemeMap.get(idx);
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
         cell.dataset.idx = idx;
 
-        const stepNum = schemeMap.get(idx);
-        if (stepNum && st === 0) {
-          cell.classList.add('scheme-target');
-          const badge = document.createElement('div');
-          badge.className = 'step-badge';
-          badge.textContent = stepNum;
-          cell.appendChild(badge);
-        }
+        if (st === null) {
+          if (stepNum) {
+            cell.classList.add("scheme-target");
+            const badge = document.createElement("div");
+            badge.className = "step-badge";
+            badge.textContent = stepNum;
+            cell.appendChild(badge);
+          }
 
-        if (st === 0) {
-          const p = probs[idx];
-          const probEl = document.createElement('div');
-          probEl.className = 'cell-prob';
-          if (p === 0) probEl.classList.add('zero');
-          else if (p === 100) probEl.classList.add('certain');
-          else if (p >= 25) probEl.classList.add('high');
-          probEl.textContent = p + '%';
+          if (prob === 0) {
+            cell.classList.add("prob-zero");
+          } else if (prob === 100) {
+            cell.classList.add("prob-sure");
+          } else if (prob >= 25) {
+            cell.classList.add("prob-high");
+          }
+
+          const probEl = document.createElement("div");
+          probEl.className = "cell-prob";
+          probEl.textContent = prob + "%";
           cell.appendChild(probEl);
-        } else if (st === 1) {
-          cell.classList.add('state-miss');
-          const icon = document.createElement('div');
-          icon.className = 'cell-icon';
-          icon.textContent = '❄️';
+        } else if (st === "miss") {
+          cell.classList.add("state-miss");
+          const icon = document.createElement("div");
+          icon.className = "state-icon";
+          icon.textContent = "❄️";
           cell.appendChild(icon);
-        } else if (st === 2) {
-          cell.classList.add('state-frame');
-          const icon = document.createElement('div');
-          icon.className = 'cell-icon';
+        } else if (st === "frame") {
+          cell.classList.add("state-frame");
+          const icon = document.createElement("div");
+          icon.className = "state-icon";
+          icon.textContent = "🟧";
           cell.appendChild(icon);
-        } else if (st === 3) {
-          cell.classList.add('state-gold');
-          const icon = document.createElement('div');
-          icon.className = 'cell-icon';
-          icon.textContent = '👑';
+        } else if (st === "gold") {
+          cell.classList.add("state-gold");
+          const icon = document.createElement("div");
+          icon.className = "state-icon";
+          icon.textContent = "👑";
           cell.appendChild(icon);
-        } else if (st === 4) {
-          cell.classList.add('state-gold-frame');
-          const icon = document.createElement('div');
-          icon.className = 'cell-icon';
-          icon.innerHTML = '<span>👑</span><span class="mini-frame"></span>';
-          cell.appendChild(icon);
+        } else if (st === "gold-frame") {
+          cell.classList.add("state-gold-frame");
+          const dual = document.createElement("div");
+          dual.className = "state-dual";
+          dual.innerHTML = "<span>👑</span><span>🟧</span>";
+          cell.appendChild(dual);
         }
 
-        const coord = document.createElement('div');
-        coord.className = 'cell-coord';
-        coord.textContent = `${r + 1},${c + 1}`;
-        cell.appendChild(coord);
+        const coordEl = document.createElement("div");
+        coordEl.className = "cell-coord";
+        coordEl.textContent = `${r + 1},${c + 1}`;
+        cell.appendChild(coordEl);
 
-        cell.addEventListener('click', () => openModal(idx));
-        cell.addEventListener('mouseenter', () => highlightCross(idx, true));
-        cell.addEventListener('mouseleave', () => highlightCross(idx, false));
+        cell.addEventListener("click", () => openModal(idx));
+        cell.addEventListener("mouseenter", () => highlightCross(idx, true));
+        cell.addEventListener("mouseleave", () => highlightCross(idx, false));
 
-        rowDiv.appendChild(cell);
+        rowEl.appendChild(cell);
       }
-      grid.appendChild(rowDiv);
+
+      gridContainer.appendChild(rowEl);
     }
 
-    updateHint(scheme, probs);
+    updateTip(scheme, foundGold);
   }
 
   function highlightCross(idx, active) {
-    const neigh = getOrthogonalNeighbors(idx);
-    neigh.forEach(n => {
-      const el = document.querySelector(`.cell[data-idx="${n}"]`);
-      if (el && board[n] === 0) {
-        if (active) el.classList.add('cross-highlight');
-        else el.classList.remove('cross-highlight');
+    const cells = document.querySelectorAll(".cell");
+    NEIGHBORS[idx].forEach(nIdx => {
+      if (cells[nIdx]) {
+        cells[nIdx].classList.toggle("hover-cross", active);
       }
     });
   }
 
-  function updateHint(scheme, probs) {
-    const coordsList = scheme.points.map(([r, c]) => `(${r + 1},${c + 1})`).join(', ');
-    let nextPt = null;
-    for (const [r, c] of scheme.points) {
-      const idx = r * COLS + c;
-      if (board[idx] === 0 && probs[idx] > 0) {
-        nextPt = { r: r + 1, c: c + 1, p: probs[idx] };
+  function updateTip(scheme, foundGold) {
+    const tipEl = document.getElementById("tipText");
+    if (foundGold >= TOTAL_GOLD) {
+      tipEl.innerHTML = `🎉 <span class="tip-highlight">Все 4 золота найдены!</span> Нажми «Новая карта», чтобы начать следующий билет.`;
+      return;
+    }
+
+    // Check if any unopened cell is 100% guaranteed
+    let sureIdx = -1;
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+      if (board[i] === null && probabilities[i] === 100) {
+        sureIdx = i;
         break;
       }
     }
 
-    // Если все точки схемы проверены или есть 100% клетка, подсказываем лучший ход
-    let bestIdx = -1;
-    let bestP = 0;
-    for (let i = 0; i < ROWS * COLS; i++) {
-      if (board[i] === 0 && probs[i] > bestP) {
-        bestP = probs[i];
-        bestIdx = i;
+    const coordsStr = scheme.points
+      .map(([r, c]) => `<span class="tip-highlight">(${r + 1},${c + 1})</span>`)
+      .join(", ");
+
+    let nextPoint = null;
+    for (const [r, c] of scheme.points) {
+      const idx = r * COLS + c;
+      if (board[idx] === null && probabilities[idx] > 0) {
+        nextPoint = { r: r + 1, c: c + 1, prob: probabilities[idx] };
+        break;
       }
     }
 
-    const hintEl = document.getElementById('hintText');
-    if (bestP === 100 && bestIdx !== -1) {
-      const br = Math.floor(bestIdx / COLS) + 1;
-      const bc = (bestIdx % COLS) + 1;
-      hintEl.innerHTML = `🎯 Гарантированное золото на <span class="hint-highlight">(${br},${bc})</span> (шанс 100%)!`;
-    } else if (nextPt) {
-      hintEl.innerHTML = `💡 Иди по схеме 100% покрытия: открой <span class="hint-highlight">${coordsList}</span>. Следующая точка: <span class="hint-highlight">(${nextPt.r},${nextPt.c})</span> (шанс ${nextPt.p}%).`;
-    } else if (bestIdx !== -1) {
-      const br = Math.floor(bestIdx / COLS) + 1;
-      const bc = (bestIdx % COLS) + 1;
-      hintEl.innerHTML = `🔍 Схема пройдена! Лучшая клетка для добивания: <span class="hint-highlight">(${br},${bc})</span> (шанс ${bestP}%).`;
+    if (sureIdx !== -1) {
+      const sr = Math.floor(sureIdx / COLS) + 1;
+      const sc = (sureIdx % COLS) + 1;
+      tipEl.innerHTML = `🔥 Гарантированное золото в клетке <span class="tip-highlight">(${sr},${sc}) (шанс 100%)</span>!`;
+    } else if (nextPoint) {
+      tipEl.innerHTML = `🍊 Иди по схеме покрытия: открой ${coordsStr}. Следующая точка: <span class="tip-highlight">(${nextPoint.r},${nextPoint.c}) (шанс ${nextPoint.prob}%)</span>.`;
     } else {
-      hintEl.innerHTML = `🏆 Карта полностью разобрана! Нажми <span class="hint-highlight">Новая карта</span> для следующей игры.`;
+      // Pick highest probability unopened cell
+      let bestIdx = -1;
+      let bestProb = -1;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (board[i] === null && probabilities[i] > bestProb) {
+          bestProb = probabilities[i];
+          bestIdx = i;
+        }
+      }
+      if (bestIdx !== -1 && bestProb > 0) {
+        const br = Math.floor(bestIdx / COLS) + 1;
+        const bc = (bestIdx % COLS) + 1;
+        tipEl.innerHTML = `🎯 Опорные точки пройдены! Лучший шанс сейчас: <span class="tip-highlight">(${br},${bc}) (${bestProb}%)</span>.`;
+      } else {
+        tipEl.innerHTML = `🍊 Иди по схеме покрытия: открой ${coordsStr}.`;
+      }
     }
   }
 
   function openModal(idx) {
-    selectedCell = idx;
+    activeCellIdx = idx;
     const r = Math.floor(idx / COLS) + 1;
     const c = (idx % COLS) + 1;
-    document.getElementById('modalTitle').textContent = `Клетка (${r}, ${c}) — что выпало?`;
-    document.getElementById('modalBackdrop').classList.add('active');
+    document.getElementById("modalTitle").textContent = `Клетка (${r}, ${c}) — что выпало?`;
+    document.getElementById("modalOverlay").classList.add("open");
   }
 
   function closeModal() {
-    document.getElementById('modalBackdrop').classList.remove('active');
-    selectedCell = null;
+    activeCellIdx = null;
+    document.getElementById("modalOverlay").classList.remove("open");
   }
 
-  function closeModalOnBackdrop(e) {
-    if (e.target === document.getElementById('modalBackdrop')) {
-      closeModal();
-    }
-  }
-
-  function selectState(type) {
-    if (selectedCell === null) return;
+  function setCellState(val) {
+    if (activeCellIdx === null) return;
     history.push([...board]);
-    const map = { null: 0, miss: 1, frame: 2, gold: 3, gold_frame: 4 };
-    board[selectedCell] = map[type];
+    board[activeCellIdx] = val;
     closeModal();
     render();
   }
 
-  function undoMove() {
+  function undo() {
     if (history.length === 0) return;
     board = history.pop();
     render();
   }
 
   function resetBoard() {
-    if (board.some(v => v !== 0)) {
-      history.push([...board]);
-    }
-    board = Array(ROWS * COLS).fill(0);
+    history = [];
+    board = Array(TOTAL_CELLS).fill(null);
     render();
   }
 
-  function cycleScheme() {
-    if (document.activeElement) {
-      document.activeElement.blur();
-    }
+  function switchScheme() {
+    if (document.activeElement) document.activeElement.blur();
     currentSchemeIdx = (currentSchemeIdx + 1) % SCHEMES.length;
     render();
   }
 
-  document.addEventListener('keydown', (e) => {
-    const isModalOpen = document.getElementById('modalBackdrop').classList.contains('active');
-    if (isModalOpen) {
-      if (e.key === '1') selectState('miss');
-      else if (e.key === '2') selectState('frame');
-      else if (e.key === '3') selectState('gold');
-      else if (e.key === '4') selectState('gold_frame');
-      else if (e.key === '0' || e.key === 'Backspace' || e.key === 'Delete') selectState(null);
-      else if (e.key === 'Escape') closeModal();
+  document.querySelectorAll(".option-btn").forEach(btn => {
+    btn.addEventListener("click", () => setCellState(btn.dataset.val));
+  });
+
+  document.getElementById("btnClearCell").addEventListener("click", () => setCellState(null));
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalOverlay").addEventListener("click", (e) => {
+    if (e.target.id === "modalOverlay") closeModal();
+  });
+
+  document.getElementById("btnUndo").addEventListener("click", undo);
+  document.getElementById("btnReset").addEventListener("click", resetBoard);
+  document.getElementById("btnScheme").addEventListener("click", switchScheme);
+
+  document.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (activeCellIdx !== null) {
+      if (key === "1") setCellState("miss");
+      else if (key === "2") setCellState("frame");
+      else if (key === "3") setCellState("gold");
+      else if (key === "4") setCellState("gold-frame");
+      else if (key === "0" || key === "backspace" || key === "delete") setCellState(null);
+      else if (key === "escape") closeModal();
     } else {
-      if (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'я') {
-        undoMove();
-      }
+      if (key === "z" || key === "я") undo();
     }
   });
 
-  initDecor();
+  initVisuals();
   render();
 </script>
 </body>
