@@ -2,8 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>STALZONE — Эмулятор Турбовика</title>
+<meta name="description" content="Эмулятор Турбовика для новогоднего ивента STALZONE: расчёт вероятностей золота на поле 5×6, схемы 100% покрытия, классика 2,2 и свободный режим.">
+<meta name="keywords" content="STALZONE, эмулятор Турбовика, Турбовик, новогодний ивент STALZONE, схема покрытия, расчет вероятностей золото">
+<meta property="og:title" content="STALZONE — Эмулятор Турбовика">
+<meta property="og:description" content="Интерактивный эмулятор и калькулятор вероятностей золота для события Турбовик в STALZONE с поддержкой схем покрытия.">
+<meta property="og:type" content="website">
+<!-- Сюда при необходимости вставьте мета-теги подтверждения Google Search Console и Яндекс Вебмастера -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☃️</text></svg>">
 <style>
   * {
@@ -19,6 +25,7 @@
     color: #f8fafc;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -75,14 +82,26 @@
     z-index: 2;
   }
 
-  /* Garland above card */
+  /* Garland above card (acts as secret toggle for SEO info block) */
   .garland {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 18px;
-    margin-bottom: 16px;
+    padding: 4px 18px;
+    margin-bottom: 12px;
     position: relative;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .garland:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .garland.seo-active {
+    background: rgba(245, 158, 11, 0.08);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
   }
 
   .garland::before {
@@ -154,6 +173,7 @@
     display: flex;
     align-items: center;
     gap: 13px;
+    min-width: 0;
   }
 
   .header-snow-icon {
@@ -191,6 +211,7 @@
     font-weight: 800;
     color: #fbbf24;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Board */
@@ -204,7 +225,7 @@
 
   .grid-wrapper {
     display: grid;
-    grid-template-columns: 26px repeat(6, 1fr);
+    grid-template-columns: 26px repeat(6, minmax(0, 1fr));
     gap: 8px;
     align-items: center;
   }
@@ -218,6 +239,8 @@
 
   .cell {
     aspect-ratio: 1 / 1;
+    width: 100%;
+    min-width: 0;
     background: #1e293b;
     border: 1.5px solid rgba(148, 163, 184, 0.16);
     border-radius: 12px;
@@ -228,11 +251,24 @@
     cursor: pointer;
     transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     outline: none;
+    overflow: hidden;
   }
 
-  .cell:hover {
-    transform: translateY(-1px);
-    border-color: rgba(148, 163, 184, 0.45);
+  @media (hover: hover) {
+    .cell:hover {
+      transform: translateY(-1px);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .cell.hover-cross {
+      border-color: #38bdf8 !important;
+      background: #24344d !important;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25) !important;
+    }
+  }
+
+  .cell:active {
+    transform: scale(0.95);
   }
 
   .cell.scheme-target {
@@ -240,20 +276,66 @@
     box-shadow: inset 0 0 14px rgba(34, 197, 94, 0.12);
   }
 
-  .cell.hover-cross {
-    border-color: #38bdf8 !important;
-    background: #24344d !important;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25) !important;
+  .cell.best-100 {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: #f59e0b;
+    will-change: box-shadow, background-color, border-color;
+    animation: gold100Pulse 1.35s ease-in-out infinite;
   }
 
-  .cell.best-100 {
-    background: rgba(16, 185, 129, 0.16);
-    border-color: #10b981;
-    box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+  .cell.frame-clue-pulse {
+    will-change: box-shadow, border-color;
+    animation: subtleGoldPulse 2.1s ease-in-out infinite;
+  }
+
+  .cell.frame-clue-pulse:not(.best-100) {
+    border-color: rgba(245, 158, 11, 0.65);
+    background: rgba(245, 158, 11, 0.12);
+  }
+
+  .cell.frame-clue-pulse:not(.best-100) .prob-text {
+    color: #fcd34d;
+  }
+
+  @keyframes gold100Pulse {
+    0%, 100% {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.65);
+      box-shadow: inset 0 0 6px rgba(245, 158, 11, 0.1), 0 0 6px rgba(245, 158, 11, 0.18);
+    }
+    50% {
+      background: rgba(245, 158, 11, 0.34);
+      border-color: #fde047;
+      box-shadow: inset 0 0 22px rgba(253, 224, 71, 0.42), 0 0 28px rgba(245, 158, 11, 0.72);
+    }
+  }
+
+  @keyframes subtleGoldPulse {
+    0%, 100% {
+      border-color: rgba(245, 158, 11, 0.42);
+      background: rgba(245, 158, 11, 0.08);
+      box-shadow: inset 0 0 6px rgba(245, 158, 11, 0.08), 0 0 6px rgba(245, 158, 11, 0.12);
+    }
+    50% {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.22);
+      box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.3), 0 0 20px rgba(245, 158, 11, 0.48);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cell.best-100,
+    .cell.frame-clue-pulse {
+      animation: none;
+    }
+    .cell.best-100 {
+      box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.24), 0 0 16px rgba(245, 158, 11, 0.38);
+    }
   }
 
   .cell.best-100 .prob-text {
-    color: #34d399;
+    color: #fbbf24;
+    text-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
   }
 
   .cell.zero-prob .prob-text {
@@ -267,9 +349,8 @@
   }
 
   .cell.state-frame {
-    background: rgba(249, 115, 22, 0.12);
-    border: 1.5px dashed #f97316;
-    box-shadow: inset 0 0 14px rgba(249, 115, 22, 0.18);
+    background: #172033;
+    border: 1.5px dashed #f59e0b;
   }
 
   .cell.state-gold {
@@ -286,8 +367,8 @@
 
   .step-badge {
     position: absolute;
-    top: 5px;
-    left: 5px;
+    top: 4px;
+    left: 4px;
     width: 17px;
     height: 17px;
     border-radius: 50%;
@@ -300,21 +381,26 @@
     align-items: center;
     justify-content: center;
     line-height: 1;
+    z-index: 2;
   }
 
   .coord-label {
     position: absolute;
-    bottom: 4px;
-    right: 6px;
+    bottom: 3px;
+    right: 5px;
     font-size: 10px;
     font-weight: 600;
     color: #64748b;
+    line-height: 1;
+    z-index: 2;
   }
 
   .prob-text {
     font-size: 16px;
     font-weight: 800;
     color: #e2e8f0;
+    line-height: 1;
+    z-index: 1;
   }
 
   .cell-icon-wrap {
@@ -322,6 +408,12 @@
     align-items: center;
     justify-content: center;
     line-height: 0;
+    z-index: 1;
+  }
+
+  .cell-icon-wrap svg {
+    width: 30px;
+    height: 30px;
   }
 
   /* Tip Banner */
@@ -338,6 +430,7 @@
     gap: 9px;
     margin-bottom: 12px;
     transition: all 0.2s ease;
+    line-height: 1.35;
   }
 
   .tip-bar.win-banner {
@@ -368,6 +461,7 @@
     gap: 8px;
     transition: transform 0.1s ease, filter 0.15s ease;
     outline: none;
+    line-height: 1.25;
   }
 
   .btn:hover {
@@ -395,6 +489,118 @@
     box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
   }
 
+  /* SEO info block (visually hidden until garland toggle, kept in DOM & indexed) */
+  .seo-info {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 12px;
+    line-height: 1.5;
+    color: #94a3b8;
+    display: none;
+  }
+
+  .seo-info.open {
+    display: block;
+    animation: seoFadeIn 0.2s ease;
+  }
+
+  @keyframes seoFadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .seo-info h2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+
+  .seo-info p + p {
+    margin-top: 6px;
+  }
+
+  .seo-block {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .seo-label {
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+
+  .seo-gold {
+    color: #fbbf24;
+    font-weight: 700;
+  }
+
+  .seo-white {
+    color: #f8fafc;
+    font-weight: 600;
+    border-bottom: 1px dashed rgba(248, 250, 252, 0.55);
+  }
+
+  .seo-gold-frame {
+    color: #fbbf24;
+    font-weight: 600;
+    border-bottom: 1px dashed #f59e0b;
+  }
+
+  .seo-steps {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  .seo-steps li + li {
+    margin-top: 5px;
+  }
+
+  .seo-modes {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .seo-modes li {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .mode-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 6px;
+    padding: 1px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .seo-kbd {
+    display: inline-block;
+    padding: 0 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #e2e8f0;
+    background: #1e293b;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 5px;
+    line-height: 1.45;
+  }
+
+
   /* Modal */
   .modal-backdrop {
     position: fixed;
@@ -418,6 +624,8 @@
     border-radius: 18px;
     width: 100%;
     max-width: 440px;
+    max-height: 92dvh;
+    overflow-y: auto;
     padding: 20px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
   }
@@ -426,6 +634,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     margin-bottom: 16px;
   }
 
@@ -447,6 +656,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
   }
 
   .modal-close:hover {
@@ -509,8 +719,7 @@
   }
 
   .opt-icon-box.dashed-gold {
-    border: 2px dashed #f97316;
-    box-shadow: inset 0 0 10px rgba(249, 115, 22, 0.15);
+    border: 2px dashed #f59e0b;
   }
 
   .opt-text {
@@ -589,6 +798,318 @@
   .btn-clear-cell:hover {
     background: #263449;
   }
+
+  /* ==================== MOBILE ADAPTATION ==================== */
+  @media (max-width: 520px) {
+    body {
+      padding: 10px 8px;
+      justify-content: flex-start;
+    }
+
+    .garland {
+      padding: 0 12px;
+      margin-bottom: 10px;
+    }
+
+    .bulb {
+      width: 7px;
+      height: 7px;
+    }
+
+    .card {
+      border-radius: 16px;
+      padding: 14px 12px 14px;
+    }
+
+    /* Header */
+    .header {
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .title-group {
+      gap: 9px;
+    }
+
+    .header-snow-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .subtitle {
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+    }
+
+    .title {
+      font-size: 17px;
+    }
+
+    .gold-badge {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      gap: 6px;
+      border-radius: 10px;
+    }
+
+    .gold-badge svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Grid & Cells */
+    .board-container {
+      padding: 10px 8px 10px 4px;
+      border-radius: 13px;
+      margin-bottom: 10px;
+    }
+
+    .grid-wrapper {
+      grid-template-columns: 16px repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .axis-label {
+      font-size: 10.5px;
+    }
+
+    .cell {
+      border-radius: 9px;
+      border-width: 1.2px;
+    }
+
+    .prob-text {
+      font-size: 12.5px;
+      transform: translateY(-2px);
+    }
+
+    .cell-icon-wrap svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+      transform: translateY(0);
+    }
+
+    .step-badge {
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      font-size: 8.5px;
+    }
+
+    .coord-label {
+      bottom: 2px;
+      right: 3px;
+      font-size: 8px;
+      opacity: 0.85;
+    }
+
+    /* Banner & Controls */
+    .tip-bar {
+      padding: 9px 11px;
+      font-size: 12.5px;
+      gap: 7px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+    }
+
+    .controls-row {
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      padding: 11px 10px;
+      font-size: 13px;
+      border-radius: 10px;
+      gap: 6px;
+    }
+
+    /* Hide desktop keyboard shortcut hints on mobile */
+    .key-cap,
+    .kbd-hint,
+    .seo-pc-only {
+      display: none !important;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      padding: 10px;
+    }
+
+    .modal-card {
+      padding: 15px 14px;
+      border-radius: 16px;
+    }
+
+    .modal-header {
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+    }
+
+    .option-list {
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      padding: 10px;
+      gap: 10px;
+      border-radius: 11px;
+    }
+
+    .opt-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+    }
+
+    .opt-icon-box svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .opt-title {
+      font-size: 14px;
+    }
+
+    .opt-desc {
+      font-size: 11.5px;
+    }
+  }
+
+  /* Extra narrow phones (<= 370px) */
+  @media (max-width: 370px) {
+    .title {
+      font-size: 15px;
+    }
+
+    .subtitle {
+      font-size: 8.5px;
+    }
+
+    .gold-badge {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+
+    .grid-wrapper {
+      grid-template-columns: 14px repeat(6, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .cell {
+      border-radius: 7px;
+    }
+
+    .prob-text {
+      font-size: 11px;
+      transform: translateY(-2px);
+    }
+
+    .cell-icon-wrap svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      transform: translateY(0);
+    }
+
+    .step-badge {
+      width: 11px;
+      height: 11px;
+      font-size: 7.5px;
+    }
+
+    .coord-label {
+      font-size: 7px;
+      bottom: 1.5px;
+      right: 2.5px;
+    }
+  }
+  /* Small visible bottom note */
+  .bottom-note {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #64748b;
+    padding: 0 8px;
+  }
+
+  @media (max-width: 520px) {
+    .bottom-note {
+      font-size: 10px;
+      margin-top: 8px;
+    }
+  }
+  /* Smaller footnote under the bottom note */
+  .garland-footnote {
+    margin-top: 4px;
+    text-align: center;
+    font-size: 9.5px;
+    line-height: 1.35;
+    color: #475569;
+    padding: 0 12px;
+  }
+
+  @media (max-width: 520px) {
+    .garland-footnote {
+      font-size: 9px;
+      margin-top: 3px;
+    }
+  }
+  /* Monospace referral code inside the garland FAQ/info block */
+  .seo-ref-line {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ref-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #f8fafc;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 5px;
+    padding: 1px 6px;
+    cursor: pointer;
+    user-select: text;
+    -webkit-user-select: text;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    outline: none;
+  }
+
+  .ref-code:hover {
+    background: rgba(51, 65, 85, 0.98);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #ffffff;
+  }
+
+  .ref-code:active {
+    transform: scale(0.97);
+  }
+
+  .ref-code.copied {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.6);
+    color: #6ee7b7;
+  }
+
+  .ref-status-note {
+    font-size: 11px;
+    color: #94a3b8;
+  }
 </style>
 </head>
 <body>
@@ -596,7 +1117,7 @@
 <div id="snow-container"></div>
 
 <div class="wrapper">
-  <div class="garland" id="garland"></div>
+  <div class="garland" id="garland" role="button" tabindex="0" aria-expanded="false" aria-controls="seo-info-block" title="Показать или скрыть справку по эмулятору"></div>
 
   <div class="card">
     <div class="header">
@@ -673,7 +1194,7 @@
     <div class="controls-row">
       <button class="btn btn-undo" id="btn-undo" type="button">
         <span>↩️</span>
-        <span>Отмена (Z)</span>
+        <span>Отмена<span class="kbd-hint"> (Z)</span></span>
       </button>
       <button class="btn btn-reset" id="btn-reset" type="button">
         <span>🎲</span>
@@ -685,8 +1206,40 @@
       <span>🧭</span>
       <span id="scheme-label">Схема 100% покрытия: Вариант А (8 ходов • 30/30)</span>
     </button>
+
+    <section class="seo-info" id="seo-info-block" aria-label="Описание эмулятора Турбовика">
+      <h2>🎄 Как пользоваться эмулятором Турбовика</h2>
+
+      <div class="seo-block">
+        <span class="seo-label">Суть игры:</span> на поле 5×6 спрятаны <span class="seo-gold">4 сундука с золотом</span>. Каждая клетка проверяет крест вокруг себя (сверху, снизу, слева и справа, без диагоналей): <span class="seo-white">белая пунктирная рамка</span> значит, что у соседей золота нет, а <span class="seo-gold-frame">золотая</span> — что рядом по кресту есть хотя бы один сундук.
+      </div>
+
+      <div class="seo-block">
+        <div class="seo-label">Как играть:</div>
+        <ol class="seo-steps">
+          <li>Открой в игре точку, которую подсказывает эмулятор — по умолчанию это схема полного покрытия на 8 ходов.</li>
+          <li>Кликни или нажми по этой клетке на поле и укажи результат: <span class="seo-label">Мимо</span>, <span class="seo-label">Голд рамка</span>, <span class="seo-label">Золото</span> или <span class="seo-label">Золото + голд рамка</span><span class="seo-pc-only"> (на ПК — клавиши <kbd class="seo-kbd">1–4</kbd>, <kbd class="seo-kbd">0</kbd> очищает клетку)</span>.</li>
+          <li>Смотри на проценты и подсветку: при голд-рамке или нахождении <span class="seo-gold">100% золота</span> лучшие клетки начнут пульсировать золотым, а подсказка сверху покажет следующий ход.</li>
+        </ol>
+      </div>
+
+      <div class="seo-block">
+        <div class="seo-label">Режимы и управление:</div>
+        <ul class="seo-modes">
+          <li><span class="mode-pill">8 ходов</span><span><span class="seo-label">Схемы полного покрытия (А, Б, В)</span> — прощупывают всё поле за 8 шагов.</span></li>
+          <li><span class="mode-pill">4 точки</span><span><span class="seo-label">Классика (2,2 • 2,5 • 4,2 • 4,5)</span> — быстрая разведка по 4 опорным точкам с расчётом шансов дальше.</span></li>
+          <li><span class="mode-pill">Без схемы</span><span><span class="seo-label">Свободный режим — без подсказок</span> (открываешь любые клетки сам, проценты считаются автоматически).</span></li>
+        </ul>
+        <p style="margin-top: 7px;">Случайный ход можно вернуть кнопкой <span class="seo-label">Отмена</span><span class="seo-pc-only"> <kbd class="seo-kbd">Z</kbd></span>.</p>
+      </div>
+
+      <p class="seo-ref-line"><span>Вступительный промик для новичков:</span><button type="button" class="ref-code" id="ref-code" data-code="FRND-UCPH-9178">FRND-UCPH-9178</button><span class="ref-status-note" id="ref-status"></span></p>
+    </section>
   </div>
 </div>
+
+  <p class="bottom-note">Ваш помощник в новогодней Лотерее Снеговика в STALZONE (STALCRAFT)</p>
+  <p class="garland-footnote">FAQ активируется при нажатии на гирлянду</p>
 
 <!-- Modal -->
 <div class="modal-backdrop" id="modal">
@@ -701,14 +1254,14 @@
         <div class="opt-icon-box dashed-white">
           <svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="snowGradOpt" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+              <linearGradient id="snowGradOpt1" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#bae6fd"/>
                 <stop offset="50%" stop-color="#38bdf8"/>
                 <stop offset="100%" stop-color="#0284c7"/>
               </linearGradient>
             </defs>
-            <circle cx="32" cy="32" r="5.5" stroke="url(#snowGradOpt)" stroke-width="3.8"/>
-            <g stroke="url(#snowGradOpt)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="32" cy="32" r="5.5" stroke="url(#snowGradOpt1)" stroke-width="3.8"/>
+            <g stroke="url(#snowGradOpt1)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
               <g transform="rotate(0 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
               <g transform="rotate(60 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
               <g transform="rotate(120 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
@@ -734,7 +1287,26 @@
       </button>
 
       <button class="option-btn" id="opt-2" type="button" data-state="frame">
-        <div class="opt-icon-box dashed-gold"></div>
+        <div class="opt-icon-box dashed-gold">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="snowGradOpt2" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#bae6fd"/>
+                <stop offset="50%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="5.5" stroke="url(#snowGradOpt2)" stroke-width="3.8"/>
+            <g stroke="url(#snowGradOpt2)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(0 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
+              <g transform="rotate(60 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
+              <g transform="rotate(120 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
+              <g transform="rotate(180 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
+              <g transform="rotate(240 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
+              <g transform="rotate(300 32 32)"><line x1="32" y1="26.5" x2="32" y2="6"/><polyline points="26,12 32,17.5 38,12"/><polyline points="27.5,19 32,23 36.5,19"/></g>
+            </g>
+          </svg>
+        </div>
         <div class="opt-text">
           <div class="opt-title">Голд рамка (пусто, но светится)</div>
           <div class="opt-desc">
@@ -786,7 +1358,7 @@
           </svg>
         </div>
         <div class="opt-text">
-          <div class="opt-title">Золото + Голд рамка</div>
+          <div class="opt-title">Золото + голд рамка</div>
           <div class="opt-desc">
             <span>Выпало золото И у соседей</span>
             <span class="mini-cross">
@@ -801,9 +1373,9 @@
       </button>
     </div>
 
-    <button class="btn-clear-cell" id="opt-clear" type="button">
+    <button class="btn-clear-cell" id="opt-clear" type="button" style="display: none;">
       <span>🧹</span>
-      <span>Отмена (0)</span>
+      <span>Очистить<span class="kbd-hint"> (0)</span></span>
     </button>
   </div>
 </div>
@@ -861,14 +1433,30 @@
     return res;
   }
 
+  function toggleSeoBlock() {
+    const seoBlock = document.getElementById("seo-info-block");
+    const garland = document.getElementById("garland");
+    if (!seoBlock || !garland) return;
+    const isOpen = seoBlock.classList.toggle("open");
+    garland.classList.toggle("seo-active", isOpen);
+    garland.setAttribute("aria-expanded", String(isOpen));
+  }
+
   function buildEffects() {
-    // Garland
+    // Garland (also acts as a subtle button to toggle the info block)
     const garland = document.getElementById("garland");
     for (let i = 0; i < 20; i++) {
       const b = document.createElement("div");
       b.className = "bulb";
       garland.appendChild(b);
     }
+    garland.addEventListener("click", toggleSeoBlock);
+    garland.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleSeoBlock();
+      }
+    });
 
     // Snowfall
     const snow = document.getElementById("snow-container");
@@ -1010,7 +1598,7 @@
   }
 
   function getCellSvg(state) {
-    if (state === "miss") {
+    if (state === "miss" || state === "frame") {
       return `<svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="snowGradCell" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
@@ -1056,6 +1644,7 @@
     scheme.points.forEach(([r, c], i) => {
       schemeMap.set(idx(r - 1, c - 1), i + 1);
     });
+    const frameClueCandidates = getFrameClueCandidateSet(probs);
 
     const grid = document.getElementById("grid");
     grid.innerHTML = "";
@@ -1093,6 +1682,7 @@
           if (stepNum) cell.classList.add("scheme-target");
           if (p === 100) cell.classList.add("best-100");
           else if (p === 0) cell.classList.add("zero-prob");
+          if (frameClueCandidates.has(index)) cell.classList.add("frame-clue-pulse");
         }
 
         if (stepNum && !st) {
@@ -1144,6 +1734,47 @@
     }
   }
 
+  function scoreDynamicCandidate(cellIndex, prob, probs) {
+    // Score closed cells with prob > 0 for dynamic recommendations:
+    // 1) Higher gold probability is primary
+    // 2) Prefer cells that cover more unopened/unknown neighbors or sit near higher-prob neighbors
+    const neigh = getCrossNeighbors(cellIndex);
+    let unknownNeigh = 0;
+    let maxNeighProb = 0;
+    for (const n of neigh) {
+      if (!board[n]) {
+        unknownNeigh++;
+        if (probs[n] > maxNeighProb) maxNeighProb = probs[n];
+      }
+    }
+    return prob * 100 + maxNeighProb * 10 + unknownNeigh * 4 + neigh.length;
+  }
+
+  function hasActiveFrameClues() {
+    return board.some(st => st === "frame" || st === "gold-frame");
+  }
+
+  function getFrameClueCandidateSet(probs) {
+    const set = new Set();
+    for (let i = 0; i < ROWS * COLS; i++) {
+      const st = board[i];
+      if (st === "frame" || st === "gold-frame") {
+        const neigh = getCrossNeighbors(i);
+        const alreadyHasGoldNeighbor = neigh.some(
+          n => board[n] === "gold" || board[n] === "gold-frame"
+        );
+        if (!alreadyHasGoldNeighbor) {
+          for (const n of neigh) {
+            if (!board[n] && probs[n] > 0) {
+              set.add(n);
+            }
+          }
+        }
+      }
+    }
+    return set;
+  }
+
   function updateTip(probs, scheme, goldFound) {
     const tipBar = document.getElementById("tip-bar");
     const tipText = document.getElementById("tip-text");
@@ -1156,7 +1787,7 @@
       tipBar.classList.remove("win-banner");
     }
 
-    // Check 100% guaranteed cells first
+    // 1. Always prioritize 100% guaranteed gold cells
     const guaranteed = [];
     for (let i = 0; i < ROWS * COLS; i++) {
       if (!board[i] && probs[i] === 100) {
@@ -1169,19 +1800,6 @@
       return;
     }
 
-    // Next scheme point
-    if (scheme.points.length > 0) {
-      for (let i = 0; i < scheme.points.length; i++) {
-        const [r, c] = scheme.points[i];
-        const cellIdx = idx(r - 1, c - 1);
-        if (!board[cellIdx] && probs[cellIdx] > 0) {
-          tipText.textContent = `Иди по схеме: открой следующую точку #${i + 1} — (${r}, ${c})`;
-          return;
-        }
-      }
-    }
-
-    // Free mode or all scheme points opened -> check probabilities
     const closedProbs = [];
     for (let i = 0; i < ROWS * COLS; i++) {
       if (!board[i] && probs[i] > 0) {
@@ -1196,24 +1814,210 @@
 
     const maxP = Math.max(...closedProbs.map(x => x.prob));
     const minP = Math.min(...closedProbs.map(x => x.prob));
+    const hasFrameClue = hasActiveFrameClues();
+    const openedCount = board.filter(Boolean).length;
 
-    if (maxP === minP) {
-      tipText.textContent = `Шансы во всех доступных клетках равны (${maxP}%) — открывай любую`;
+    // 2. If there is an active gold-frame clue or 3+ gold found,
+    // prioritize the highest probability cells dynamically.
+    if (maxP > minP && (hasFrameClue || goldFound >= 3)) {
+      const bestCells = closedProbs
+        .filter(x => x.prob === maxP)
+        .map(x => {
+          const [r, c] = rc(x.index);
+          return `(${r + 1}, ${c + 1})`;
+        });
+
+      const prefix = hasFrameClue
+        ? `✨ Рамка сузила круг — лучший шанс (${maxP}%):`
+        : `🎯 Добиваем золото — лучший шанс (${maxP}%):`;
+
+      if (bestCells.length <= 4) {
+        tipText.textContent = `${prefix} открой ${bestCells.join(", ")}`;
+      } else {
+        tipText.textContent = `${prefix} открой ${bestCells.slice(0, 3).join(", ")} (всего ${bestCells.length} клеток)`;
+      }
       return;
     }
 
-    const bestCells = closedProbs
+    // 3. Follow the selected scheme while no frame clue is forcing a narrower search
+    if (scheme.points.length > 0) {
+      for (let i = 0; i < scheme.points.length; i++) {
+        const [r, c] = scheme.points[i];
+        const cellIdx = idx(r - 1, c - 1);
+        if (!board[cellIdx] && probs[cellIdx] > 0) {
+          tipText.textContent = `Иди по схеме: открой следующую точку #${i + 1} — (${r}, ${c})`;
+          return;
+        }
+      }
+    }
+
+    // 4. Free mode or scheme finished: suggest cells with the highest probability
+    const topCells = closedProbs
       .filter(x => x.prob === maxP)
+      .slice(0, 4)
       .map(x => {
         const [r, c] = rc(x.index);
         return `(${r + 1}, ${c + 1})`;
       });
 
-    if (bestCells.length <= 4) {
-      tipText.textContent = `Лучший шанс (${maxP}%): открой ${bestCells.join(", ")}`;
+    if (maxP === minP) {
+      tipText.textContent = `Шансы в доступных клетках равны (${maxP}%): можно открыть ${topCells.slice(0, 3).join(", ")}`;
     } else {
-      tipText.textContent = `Максимальный шанс сейчас ${maxP}% (доступно ${bestCells.length} клеток)`;
+      tipText.textContent = `Лучший шанс (${maxP}%): открой ${topCells.join(", ")}`;
     }
+  }
+
+  function isCandidateStateValid(index, candidateState) {
+    const neigh = getCrossNeighbors(index);
+
+    // A no-frame state ('miss' or 'gold') is impossible if any orthogonal neighbor already has gold
+    if (candidateState === "miss" || candidateState === "gold") {
+      const hasKnownGoldNeighbor = neigh.some(
+        n => board[n] === "gold" || board[n] === "gold-frame"
+      );
+      if (hasKnownGoldNeighbor) {
+        return false;
+      }
+    }
+
+    // A chest state ('gold' or 'gold-frame') is impossible if any orthogonal neighbor has a white frame ('miss')
+    if (candidateState === "gold" || candidateState === "gold-frame") {
+      const hasWhiteFrameNeighbor = neigh.some(n => board[n] === "miss");
+      if (hasWhiteFrameNeighbor) {
+        return false;
+      }
+    }
+
+    const backupBoard = [...board];
+    board[index] = candidateState;
+
+    const knownGold = [];
+    const forbidden = new Set();
+    const frameCenters = [];
+
+    for (let i = 0; i < ROWS * COLS; i++) {
+      const st = board[i];
+      if (!st) continue;
+      const cNeigh = getCrossNeighbors(i);
+
+      if (st === "gold" || st === "gold-frame") {
+        knownGold.push(i);
+      } else {
+        forbidden.add(i);
+      }
+
+      if (st === "miss" || st === "gold") {
+        for (const n of cNeigh) {
+          if (board[n] !== "gold" && board[n] !== "gold-frame") {
+            forbidden.add(n);
+          }
+        }
+      }
+
+      if (st === "frame" || st === "gold-frame") {
+        frameCenters.push(i);
+      }
+    }
+
+    let valid = true;
+
+    // 1. Cannot exceed TOTAL_GOLD (and if all gold is found, no frame can remain unsatisfied)
+    if (knownGold.length > TOTAL_GOLD) {
+      valid = false;
+    }
+
+    if (valid && knownGold.length === TOTAL_GOLD) {
+      const knownGoldSet = new Set(knownGold);
+      for (const fc of frameCenters) {
+        const cNeigh = getCrossNeighbors(fc);
+        if (!cNeigh.some(n => knownGoldSet.has(n))) {
+          valid = false;
+          break;
+        }
+      }
+    }
+
+    // 2. Known gold cannot sit on a forbidden cell
+    if (valid) {
+      for (const g of knownGold) {
+        if (forbidden.has(g)) {
+          valid = false;
+          break;
+        }
+      }
+    }
+
+    // 3. Every frame cell must have at least one possible/known gold neighbor
+    if (valid) {
+      const knownGoldSet = new Set(knownGold);
+      for (const fc of frameCenters) {
+        const cNeigh = getCrossNeighbors(fc);
+        const hasPossibleNeighbor = cNeigh.some(n => {
+          if (knownGoldSet.has(n)) return true;
+          return !board[n] && !forbidden.has(n);
+        });
+        if (!hasPossibleNeighbor) {
+          valid = false;
+          break;
+        }
+      }
+    }
+
+    // 4. Remaining candidates must be enough for remaining gold and satisfy all frame requirements
+    if (valid) {
+      const remGold = TOTAL_GOLD - knownGold.length;
+      if (remGold > 0) {
+        const candidates = [];
+        for (let i = 0; i < ROWS * COLS; i++) {
+          if (!board[i] && !forbidden.has(i)) {
+            candidates.push(i);
+          }
+        }
+
+        if (candidates.length < remGold) {
+          valid = false;
+        } else {
+          const knownGoldSet = new Set(knownGold);
+          const frameRequirements = frameCenters.map(fc => {
+            const cNeigh = getCrossNeighbors(fc);
+            const satisfiedByKnown = cNeigh.some(n => knownGoldSet.has(n));
+            return { satisfiedByKnown, neighbors: cNeigh };
+          });
+
+          const chosen = [];
+          let foundOne = false;
+
+          function canSatisfy(startIdx, left) {
+            if (foundOne) return;
+            if (left === 0) {
+              for (let f = 0; f < frameRequirements.length; f++) {
+                const req = frameRequirements[f];
+                if (req.satisfiedByKnown) continue;
+                const ok = req.neighbors.some(nb => chosen.includes(nb));
+                if (!ok) return;
+              }
+              foundOne = true;
+              return;
+            }
+
+            for (let i = startIdx; i <= candidates.length - left; i++) {
+              chosen.push(candidates[i]);
+              canSatisfy(i + 1, left - 1);
+              chosen.pop();
+              if (foundOne) return;
+            }
+          }
+
+          canSatisfy(0, remGold);
+          if (!foundOne) {
+            valid = false;
+          }
+        }
+      }
+    }
+
+    board = backupBoard;
+    return valid;
   }
 
   function openModal(index) {
@@ -1221,53 +2025,23 @@
     const [r, c] = rc(index);
     document.getElementById("modal-title").textContent = `Клетка (${r + 1}, ${c + 1}) — что выпало?`;
 
-    const neigh = getCrossNeighbors(index);
-    const hasOpenGoldNeighbor = neigh.some(n => board[n] === "gold" || board[n] === "gold-frame");
-    const canHaveGoldNeighbor = neigh.some(n => {
-      if (board[n] === "gold" || board[n] === "gold-frame") return true;
-      if (!board[n] && lastProbs[n] > 0) return true;
-      return false;
-    });
-
-    // Determine cell prob ignoring its current state if already opened
-    let cellProb = lastProbs[index];
-    if (board[index]) {
-      const backup = board[index];
-      board[index] = null;
-      const tempProbs = calculateProbabilities();
-      cellProb = tempProbs[index];
-      board[index] = backup;
-    }
-
     const opt1 = document.getElementById("opt-1"); // miss
     const opt2 = document.getElementById("opt-2"); // frame
     const opt3 = document.getElementById("opt-3"); // gold
     const opt4 = document.getElementById("opt-4"); // gold-frame
 
-    [opt1, opt2, opt3, opt4].forEach(el => el.classList.remove("disabled"));
+    [opt1, opt2, opt3, opt4].forEach(el => {
+      const st = el.dataset.state;
+      if (isCandidateStateValid(index, st)) {
+        el.classList.remove("disabled");
+      } else {
+        el.classList.add("disabled");
+      }
+    });
 
-    // 1. If open gold neighbor exists -> no-frame variants (1, 3) are impossible
-    if (hasOpenGoldNeighbor) {
-      opt1.classList.add("disabled");
-      opt3.classList.add("disabled");
-    }
-
-    // 2. If no neighbor can have gold -> frame variants (2, 4) are impossible
-    if (!canHaveGoldNeighbor) {
-      opt2.classList.add("disabled");
-      opt4.classList.add("disabled");
-    }
-
-    // 3. If cell prob is 0% -> gold variants (3, 4) are impossible
-    if (cellProb === 0) {
-      opt3.classList.add("disabled");
-      opt4.classList.add("disabled");
-    }
-
-    // 4. If cell prob is 100% -> empty variants (1, 2) are impossible
-    if (cellProb === 100) {
-      opt1.classList.add("disabled");
-      opt2.classList.add("disabled");
+    const clearBtn = document.getElementById("opt-clear");
+    if (clearBtn) {
+      clearBtn.style.display = board[index] ? "flex" : "none";
     }
 
     document.getElementById("modal").classList.add("open");
@@ -1360,7 +2134,7 @@
       else if (e.key === "2" && !document.getElementById("opt-2").classList.contains("disabled")) applyState("frame");
       else if (e.key === "3" && !document.getElementById("opt-3").classList.contains("disabled")) applyState("gold");
       else if (e.key === "4" && !document.getElementById("opt-4").classList.contains("disabled")) applyState("gold-frame");
-      else if (e.key === "0") applyState(null);
+      else if (e.key === "0" && selectedCellIdx !== null && board[selectedCellIdx]) applyState(null);
     } else {
       if (e.key === "z" || e.key === "Z" || e.key === "я" || e.key === "Я") {
         undo();
@@ -1370,6 +2144,69 @@
 
   buildEffects();
   render();
+
+  // Copy referral code on click (Telegram monospace style) inside garland FAQ block
+  (function initReferralCopy() {
+    const refBtn = document.getElementById("ref-code");
+    const refStatus = document.getElementById("ref-status");
+    if (!refBtn) return;
+
+    let resetTimer = null;
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function handleCopy() {
+      const code = refBtn.dataset.code || refBtn.textContent.trim();
+      if (!code) return;
+
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(code);
+          copied = true;
+        } catch (_) {
+          copied = copyTextFallback(code);
+        }
+      } else {
+        copied = copyTextFallback(code);
+      }
+
+      if (copied) {
+        refBtn.classList.add("copied");
+        if (refStatus) refStatus.textContent = "скопировано";
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          refBtn.classList.remove("copied");
+          if (refStatus) refStatus.textContent = "";
+        }, 1800);
+      }
+    }
+
+    refBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      refBtn.blur();
+      handleCopy();
+    });
+  })();
+
 </script>
 </body>
 </html>
