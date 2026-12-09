@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STALZONE — Эмулятор Турбовика</title>
+<style>
+  :root {
+    --bg-body: #0b1120;
+    --bg-card: #131c2e;
+    --bg-panel: #0f172a;
+    --bg-cell: #1e293b;
+    --bg-cell-hover: #26354d;
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent-green: #10b981;
+    --accent-green-glow: rgba(16, 185, 129, 0.25);
+    --accent-gold: #f59e0b;
+    --accent-orange: #f97316;
+    --accent-blue: #2563eb;
+    --accent-blue-hover: #1d4ed8;
+    --accent-red: #dc2626;
+    --accent-red-hover: #b91c1c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #172544 0%, #0b1120 75%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Лёгкий новогодний снег на фоне */
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 540px;
+  }
+
+  /* Новогодняя гирлянда сверху */
+  .garland {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 10px;
+    padding: 0 12px;
+  }
+
+  .bulb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: twinkle 2.4s infinite ease-in-out;
+  }
+
+  .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation-delay: 0.6s; }
+  .bulb:nth-child(4n+3) { background: #10b981; box-shadow: 0 0 10px #10b981; animation-delay: 1.2s; }
+  .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 1.8s; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  /* Главная карточка */
+  .main-card {
+    background: rgba(19, 28, 46, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Шапка */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .title-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .snowflake-icon {
+    font-size: 22px;
+    color: #38bdf8;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  }
+
+  .title-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .title-text h1 {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+    line-height: 1.15;
+  }
+
+  .stalzone-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    opacity: 0.9;
+  }
+
+  .gold-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+    padding: 7px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.1);
+  }
+
+  /* Контейнер сетки */
+  .grid-container {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 14px 16px 18px 12px;
+    margin-bottom: 14px;
+  }
+
+  .grid-table {
+    display: grid;
+    grid-template-columns: 24px repeat(6, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+
+  .axis-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  /* Клетка поля */
+  .cell {
+    aspect-ratio: 1 / 0.92;
+    background: var(--bg-cell) !important;
+    border: 2px solid rgba(148, 163, 184, 0.14);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    outline: none !important;
+    color: var(--text-main);
+  }
+
+  .cell:hover {
+    background: var(--bg-cell-hover) !important;
+    transform: translateY(-1px);
+  }
+
+  .cell:focus, .cell:active, .cell:focus-visible {
+    background: var(--bg-cell) !important;
+    outline: none !important;
+  }
+
+  /* Подсветка зоны креста при наведении */
+  .cell.cross-preview {
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.18);
+  }
+
+  /* Подсветка опорной точки схемы */
+  .cell.scheme-target {
+    border-color: var(--accent-green);
+    box-shadow: 0 0 14px var(--accent-green-glow), inset 0 0 10px rgba(16, 185, 129, 0.12);
+  }
+
+  .step-num {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #34d399;
+    opacity: 0.9;
+  }
+
+  .cell-prob {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .cell-coord {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  /* Состояния открытых клеток */
+  .cell.state-miss {
+    background: #111827 !important;
+    border-color: rgba(100, 116, 139, 0.25);
+    opacity: 0.65;
+  }
+  .cell.state-miss .cell-prob {
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .cell.state-frame {
+    background: rgba(249, 115, 22, 0.16) !important;
+    border-color: var(--accent-orange);
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.25);
+  }
+  .cell.state-frame .cell-prob {
+    color: #fb923c;
+  }
+
+  .cell.state-gold {
+    background: rgba(245, 158, 11, 0.2) !important;
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+  }
+  .cell.state-gold .cell-prob {
+    color: #fbbf24;
+  }
+
+  .cell.prob-zero .cell-prob {
+    color: #475569;
+  }
+  .cell.prob-high .cell-prob {
+    color: #34d399;
+  }
+  .cell.prob-hot .cell-prob {
+    color: #fbbf24;
+  }
+
+  /* Плашка-подсказка */
+  .hint-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #cbd5e1;
+  }
+
+  .hint-tree {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .hint-highlight {
+    color: #34d399;
+    font-weight: 700;
+  }
+
+  /* Кнопки управления */
+  .controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 13px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    outline: none;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-undo {
+    background: #334155;
+  }
+  .btn-undo:hover {
+    background: #475569;
+  }
+
+  .btn-reset {
+    background: var(--accent-red);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+  }
+  .btn-reset:hover {
+    background: var(--accent-red-hover);
+  }
+
+  .btn-scheme {
+    width: 100%;
+    background: var(--accent-blue);
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+    padding: 14px 16px;
+  }
+  .btn-scheme:hover {
+    background: var(--accent-blue-hover);
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 12px;
+  }
+
+  /* Модальное окно в оригинальном стиле */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 18, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: #162033;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    animation: popUp 0.16s ease-out;
+  }
+
+  @keyframes popUp {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 16px;
+  }
+
+  .option-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.1s ease, filter 0.15s ease;
+    border: 1.5px solid transparent;
+    color: #f8fafc;
+  }
+
+  .option-card:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .opt-miss {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.25);
+  }
+
+  .opt-frame {
+    background: rgba(249, 115, 22, 0.14);
+    border-color: #f97316;
+  }
+
+  .opt-gold {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: #f59e0b;
+  }
+
+  .opt-icon {
+    font-size: 26px;
+    width: 34px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .opt-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .opt-name {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .opt-desc {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.35;
+  }
+
+  .btn-clear-cell {
+    width: 100%;
+    margin-top: 4px;
+    padding: 13px;
+    border-radius: 13px;
+    background: #1e293b;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-clear-cell:hover {
+    background: #283548;
+  }
+
+  @media (max-width: 440px) {
+    .main-card { padding: 14px; }
+    .grid-table { gap: 5px; grid-template-columns: 18px repeat(6, 1fr); }
+    .cell-prob { font-size: 13px; }
+    .cell-coord { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<div class="app-wrapper">
+  <!-- Новогодняя гирлянда -->
+  <div class="garland" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <div class="main-card">
+    <div class="header">
+      <div class="title-block">
+        <span class="snowflake-icon">❄️</span>
+        <div class="title-text">
+          <span class="stalzone-tag">STALZONE • НОВОГОДНИЙ ИВЕНТ</span>
+          <h1>Эмулятор Турбовика</h1>
+        </div>
+      </div>
+      <div class="gold-badge" id="gold-counter">👑 Золото: 0 / 4</div>
+    </div>
+
+    <div class="grid-container">
+      <div class="grid-table" id="grid-table"></div>
+    </div>
+
+    <div class="hint-box">
+      <span class="hint-tree">🎄</span>
+      <div id="hint-text"></div>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn btn-undo" id="btn-undo" type="button">↩️ Отмена (Z)</button>
+      <button class="btn btn-reset" id="btn-reset" type="button">🎁 Новая карта</button>
+    </div>
+
+    <button class="btn btn-scheme" id="btn-scheme" type="button"></button>
+
+    <div class="footer-note">
+      Клик по клетке → выбери результат (клавиши 1, 2, 3, Z)
+    </div>
+  </div>
+</div>
+
+<!-- Оригинальное окно выбора результата -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-title" id="modal-title">Клетка (1, 1) — что выпало?</div>
+
+    <button class="option-card opt-miss" type="button" onclick="applyCellState('miss')">
+      <span class="opt-icon">❄️</span>
+      <div class="opt-info">
+        <span class="opt-name">Мимо</span>
+        <span class="opt-desc">Нет голды и голд рамки (соседи по кресту пустые)</span>
+      </div>
+    </button>
+
+    <button class="option-card opt-frame" type="button" onclick="applyCellState('frame')">
+      <span class="opt-icon">🟧</span>
+      <div class="opt-info">
+        <span class="opt-name">Голд рамка</span>
+        <span class="opt-desc">Рядом сверху, снизу, слева или справа есть золото</span>
+      </div>
+    </button>
+
+    <button class="option-card opt-gold" type="button" onclick="applyCellState('gold')">
+      <span class="opt-icon">👑</span>
+      <div class="opt-info">
+        <span class="opt-name">Золото!</span>
+        <span class="opt-desc">Найдена одна из 4 золотых ячеек</span>
+      </div>
+    </button>
+
+    <button class="btn-clear-cell" type="button" onclick="applyCellState(null)">
+      🧹 Очистить клетку
+    </button>
+  </div>
+</div>
+
+<script>
+  const ROWS = 5;
+  const COLS = 6;
+  const TOTAL_GOLD = 4;
+
+  // Идеальные схемы покрытия 30/30 клеток и всех 4 углов + классика (2,2)
+  const SCHEMES = [
+    {
+      name: "Схема 100% покрытия: Вариант А (8 ходов • 30/30)",
+      mode: "cross",
+      points: [[1,2], [1,5], [3,1], [2,3], [4,4], [3,6], [5,2], [5,5]]
+    },
+    {
+      name: "Схема 100% покрытия: Вариант Б (зеркально • 30/30)",
+      mode: "cross",
+      points: [[1,2], [1,5], [3,1], [4,3], [2,4], [3,6], [5,2], [5,5]]
+    },
+    {
+      name: "Схема 100% покрытия: Вариант В (центр • 30/30)",
+      mode: "cross",
+      points: [[1,2], [1,5], [3,1], [3,3], [3,4], [3,6], [5,2], [5,5]]
+    },
+    {
+      name: "Схема 100% покрытия: Классика (2,2) (зона 3×3)",
+      mode: "box",
+      points: [[2,2], [2,5], [4,2], [4,5]]
+    }
+  ];
+
+  let currentSchemeIdx = 0;
+  let board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  let historyStack = [];
+  let selectedCell = null;
+
+  const gridTable = document.getElementById("grid-table");
+  const goldCounter = document.getElementById("gold-counter");
+  const hintText = document.getElementById("hint-text");
+  const btnScheme = document.getElementById("btn-scheme");
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  const modalTitle = document.getElementById("modal-title");
+
+  function getNeighbors(r, c, mode = "cross") {
+    const res = [];
+    if (mode === "box") {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) res.push([nr, nc]);
+        }
+      }
+    } else {
+      const dirs = [[-1,0], [1,0], [0,-1], [0,1]];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) res.push([nr, nc]);
+      }
+    }
+    return res;
+  }
+
+  function calculateProbabilities() {
+    let foundGold = 0;
+    const isZero = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    const weight = Array.from({ length: ROWS }, () => Array(COLS).fill(1.0));
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const st = board[r][c];
+        if (st === "gold") {
+          foundGold++;
+          isZero[r][c] = true;
+        } else if (st === "miss") {
+          isZero[r][c] = true;
+          for (const [nr, nc] of getNeighbors(r, c, "cross")) {
+            isZero[nr][nc] = true;
+          }
+        } else if (st === "frame") {
+          isZero[r][c] = true;
+        }
+      }
+    }
+
+    const remainingGold = Math.max(0, TOTAL_GOLD - foundGold);
+
+    // Повышаем вес соседей вокруг «Голд рамки»
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c] === "frame") {
+          const validNeighbors = getNeighbors(r, c, "cross").filter(([nr, nc]) => !isZero[nr][nc]);
+          if (validNeighbors.length > 0) {
+            const boost = 3.2 / validNeighbors.length;
+            for (const [nr, nc] of validNeighbors) {
+              weight[nr][nc] += boost;
+            }
+          }
+        }
+      }
+    }
+
+    let totalWeight = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!isZero[r][c]) totalWeight += weight[r][c];
+      }
+    }
+
+    const probs = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    if (remainingGold > 0 && totalWeight > 0) {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (!isZero[r][c]) {
+            const raw = (weight[r][c] / totalWeight) * remainingGold * 100;
+            probs[r][c] = Math.min(100, Math.round(raw));
+          }
+        }
+      }
+    }
+
+    return { probs, foundGold, remainingGold };
+  }
+
+  function render() {
+    const { probs, foundGold, remainingGold } = calculateProbabilities();
+    const scheme = SCHEMES[currentSchemeIdx];
+
+    goldCounter.textContent = `👑 Золото: ${foundGold} / ${TOTAL_GOLD}`;
+    btnScheme.textContent = `🧭 ${scheme.name}`;
+
+    // Определяем оставшиеся точки схемы
+    const nextPoints = scheme.points.filter(([r, c]) => board[r - 1][c - 1] === null);
+    const coordsStr = scheme.points.map(([r, c]) => `(${r},${c})`).join(", ");
+
+    let maxProb = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c] === null && probs[r][c] > maxProb) maxProb = probs[r][c];
+      }
+    }
+
+    if (remainingGold === 0) {
+      hintText.innerHTML = `🍊 <span class="hint-highlight">Все ${TOTAL_GOLD} золотые ячейки найдены!</span> Можно забирать награду и открывать новую карту.`;
+    } else if (nextPoints.length > 0) {
+      const [nr, nc] = nextPoints[0];
+      hintText.innerHTML = `🍊 Иди по схеме 100% покрытия: открой <span class="hint-highlight">${coordsStr}</span>. Следующая точка: <span class="hint-highlight">(${nr},${nc})</span> (шанс ${maxProb}%).`;
+    } else {
+      hintText.innerHTML = `🍊 Схема полностью пробита! Добивай клетки с максимальным шансом (<span class="hint-highlight">${maxProb}%</span>).`;
+    }
+
+    gridTable.innerHTML = "";
+
+    // Верхняя строка осей (пустой угол + 1..6)
+    const corner = document.createElement("div");
+    gridTable.appendChild(corner);
+    for (let c = 1; c <= COLS; c++) {
+      const colLabel = document.createElement("div");
+      colLabel.className = "axis-label";
+      colLabel.textContent = c;
+      gridTable.appendChild(colLabel);
+    }
+
+    for (let r = 0; r < ROWS; r++) {
+      const rowLabel = document.createElement("div");
+      rowLabel.className = "axis-label";
+      rowLabel.textContent = r + 1;
+      gridTable.appendChild(rowLabel);
+
+      for (let c = 0; c < COLS; c++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+
+        const schemeIdx = scheme.points.findIndex(([sr, sc]) => sr === r + 1 && sc === c + 1);
+        const st = board[r][c];
+        const p = probs[r][c];
+
+        if (schemeIdx !== -1 && st === null) {
+          cell.classList.add("scheme-target");
+          const badge = document.createElement("span");
+          badge.className = "step-num";
+          badge.textContent = schemeIdx + 1;
+          cell.appendChild(badge);
+        }
+
+        const probEl = document.createElement("span");
+        probEl.className = "cell-prob";
+
+        if (st === "miss") {
+          cell.classList.add("state-miss");
+          probEl.textContent = "❄️";
+        } else if (st === "frame") {
+          cell.classList.add("state-frame");
+          probEl.textContent = "🟧";
+        } else if (st === "gold") {
+          cell.classList.add("state-gold");
+          probEl.textContent = "👑";
+        } else {
+          probEl.textContent = `${p}%`;
+          if (p === 0) cell.classList.add("prob-zero");
+          else if (p >= 35) cell.classList.add("prob-hot");
+          else if (p >= 20) cell.classList.add("prob-high");
+        }
+
+        const coordEl = document.createElement("span");
+        coordEl.className = "cell-coord";
+        coordEl.textContent = `${r + 1},${c + 1}`;
+
+        cell.appendChild(probEl);
+        cell.appendChild(coordEl);
+
+        // Предпросмотр зоны покрытия при наведении
+        cell.addEventListener("mouseenter", () => highlightPreview(r, c, true));
+        cell.addEventListener("mouseleave", () => highlightPreview(r, c, false));
+
+        cell.addEventListener("click", () => {
+          cell.blur();
+          openModal(r, c);
+        });
+
+        gridTable.appendChild(cell);
+      }
+    }
+  }
+
+  function highlightPreview(r, c, active) {
+    const mode = SCHEMES[currentSchemeIdx].mode;
+    const targets = [[r, c], ...getNeighbors(r, c, mode)];
+    for (const [tr, tc] of targets) {
+      const el = gridTable.querySelector(`.cell[data-r="${tr}"][data-c="${tc}"]`);
+      if (el) el.classList.toggle("cross-preview", active);
+    }
+  }
+
+  function openModal(r, c) {
+    selectedCell = [r, c];
+    modalTitle.textContent = `Клетка (${r + 1}, ${c + 1}) — что выпало?`;
+    modalBackdrop.classList.add("open");
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove("open");
+    selectedCell = null;
+  }
+
+  function applyCellState(newState) {
+    if (!selectedCell) return;
+    const [r, c] = selectedCell;
+    historyStack.push(board.map(row => [...row]));
+    board[r][c] = newState;
+    closeModal();
+    render();
+  }
+
+  function undoMove() {
+    if (historyStack.length === 0) return;
+    board = historyStack.pop();
+    render();
+  }
+
+  function resetBoard() {
+    historyStack = [];
+    board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    render();
+  }
+
+  document.getElementById("btn-undo").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    undoMove();
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    resetBoard();
+  });
+
+  btnScheme.addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    if (document.activeElement) document.activeElement.blur();
+    currentSchemeIdx = (currentSchemeIdx + 1) % SCHEMES.length;
+    render();
+  });
+
+  modalBackdrop.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (modalBackdrop.classList.contains("open")) {
+      if (key === "1") applyCellState("miss");
+      else if (key === "2") applyCellState("frame");
+      else if (key === "3") applyCellState("gold");
+      else if (key === "0" || key === "backspace" || key === "delete") applyCellState(null);
+      else if (key === "escape") closeModal();
+    } else {
+      if (key === "z" || key === "я") undoMove();
+    }
+  });
+
+  // Лёгкий новогодний снегопад на фоне
+  const canvas = document.getElementById("snow-canvas");
+  const ctx = canvas.getContext("2d");
+  let flakes = [];
+
+  function resizeSnow() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeSnow);
+  resizeSnow();
+
+  for (let i = 0; i < 45; i++) {
+    flakes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2.2 + 0.8,
+      d: Math.random() * 0.6 + 0.25
+    });
+  }
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(226, 232, 240, 0.35)";
+    ctx.beginPath();
+    for (const f of flakes) {
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      f.y += f.d;
+      f.x += Math.sin(f.y * 0.015) * 0.3;
+      if (f.y > canvas.height) {
+        f.y = -5;
+        f.x = Math.random() * canvas.width;
+      }
+    }
+    ctx.fill();
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  render();
+</script>
+</body>
+</html>
