@@ -3,17 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>STALZONE – Эмулятор Турбовика</title>
- <meta name="yandex-verification" content="5c0671cfb0ee5c4e" />
+<title>STALZONE — Эмулятор Турбовика</title>
 <meta name="description" content="Эмулятор Турбовика для новогоднего ивента STALZONE: расчёт вероятностей золота на поле 5×6, схемы 100% покрытия, классика 2,2 и свободный режим.">
 <meta name="keywords" content="STALZONE, эмулятор Турбовика, Турбовик, новогодний ивент STALZONE, схема покрытия, расчет вероятностей золото">
 <meta property="og:title" content="STALZONE — Эмулятор Турбовика">
 <meta property="og:description" content="Интерактивный эмулятор и калькулятор вероятностей золота для события Турбовик в STALZONE с поддержкой схем покрытия.">
 <meta property="og:type" content="website">
 <!-- Сюда при необходимости вставьте мета-теги подтверждения Google Search Console и Яндекс Вебмастера -->
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☃️</text></svg>">
-<link rel="apple-touch-icon" href="favicon.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☃️</text></svg>">
 <style>
   * {
     box-sizing: border-box;
@@ -573,9 +570,10 @@
   }
 
   .seo-modes li {
-    display: flex;
-    align-items: baseline;
-    gap: 7px;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
   }
 
   .mode-pill {
@@ -585,9 +583,11 @@
     background: rgba(56, 189, 248, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.28);
     border-radius: 6px;
-    padding: 1px 6px;
+    padding: 2px 6px;
     white-space: nowrap;
-    flex-shrink: 0;
+    text-align: center;
+    justify-self: stretch;
+    line-height: 1.2;
   }
 
   .seo-kbd {
@@ -1221,17 +1221,18 @@
         <div class="seo-label">Как играть:</div>
         <ol class="seo-steps">
           <li>Открой в игре точку, которую подсказывает эмулятор — по умолчанию это схема полного покрытия на 8 ходов.</li>
-          <li>Кликни или нажми по этой клетке на поле и укажи результат: <span class="seo-label">Мимо</span>, <span class="seo-label">Голд рамка</span>, <span class="seo-label">Золото</span> или <span class="seo-label">Золото + голд рамка</span><span class="seo-pc-only"> (на ПК — клавиши <kbd class="seo-kbd">1–4</kbd>, <kbd class="seo-kbd">0</kbd> очищает клетку)</span>.</li>
-          <li>Смотри на проценты и подсветку: при голд-рамке или нахождении <span class="seo-gold">100% золота</span> лучшие клетки начнут пульсировать золотым, а подсказка сверху покажет следующий ход.</li>
+          <li>Отметь клетку на поле и выбери результат: <span class="seo-label">Мимо</span>, <span class="seo-label">Голд рамка</span>, <span class="seo-label">Золото</span> или <span class="seo-label">Золото + голд рамка</span><span class="seo-pc-only"> (на ПК — клавиши <kbd class="seo-kbd">1–4</kbd>, <kbd class="seo-kbd">0</kbd> очищает клетку)</span>.</li>
+          <li>Смотри на проценты и подсветку: при голд-рамке или нахождении <span class="seo-gold">100% золота</span> лучшие клетки начнут пульсировать золотым.</li>
         </ol>
       </div>
 
       <div class="seo-block">
         <div class="seo-label">Режимы и управление:</div>
         <ul class="seo-modes">
-          <li><span class="mode-pill">8 ходов</span><span><span class="seo-label">Схемы полного покрытия (А, Б, В)</span> — прощупывают всё поле за 8 шагов.</span></li>
-          <li><span class="mode-pill">4 точки</span><span><span class="seo-label">Классика (2,2 • 2,5 • 4,2 • 4,5)</span> — быстрая разведка по 4 опорным точкам с расчётом шансов дальше.</span></li>
-          <li><span class="mode-pill">Без схемы</span><span><span class="seo-label">Свободный режим — без подсказок</span> (открываешь любые клетки сам, проценты считаются автоматически).</span></li>
+          <li><span class="mode-pill">8 ходов</span><span><span class="seo-label">Схемы полного покрытия (А, Б, В)</span> — всё поле за 8 ходов.</span></li>
+          <li><span class="mode-pill">6 ходов</span><span><span class="seo-label">Народная тактика (26/30)</span> — маршрут по 6 точкам без лишних крестов.</span></li>
+          <li><span class="mode-pill">4 точки</span><span><span class="seo-label">Классика (2,2 • 2,5 • 4,2 • 4,5)</span> — 4 точки и расчёт дальше.</span></li>
+          <li><span class="mode-pill">Без схемы</span><span><span class="seo-label">Свободный режим</span> — без подсказок.</span></li>
         </ul>
         <p style="margin-top: 7px;">Случайный ход можно вернуть кнопкой <span class="seo-label">Отмена</span><span class="seo-pc-only"> <kbd class="seo-kbd">Z</kbd></span>.</p>
       </div>
@@ -1402,11 +1403,15 @@
       points: [[1,2], [1,5], [3,1], [3,3], [3,4], [3,6], [5,2], [5,5]]
     },
     {
+      name: "Народная тактика (6 ходов • 26/30)",
+      points: [[1,2], [3,1], [4,3], [2,4], [3,6], [5,5]]
+    },
+    {
       name: "Классика 2,2 (4 хода • 3×3)",
       points: [[2,2], [2,5], [4,2], [4,5]]
     },
     {
-      name: "Без схемы (свободный режим)",
+      name: "Без схемы (свободный)",
       points: []
     }
   ];
@@ -1790,84 +1795,22 @@
       tipBar.classList.remove("win-banner");
     }
 
-    // 1. Always prioritize 100% guaranteed gold cells
-    const guaranteed = [];
-    for (let i = 0; i < ROWS * COLS; i++) {
-      if (!board[i] && probs[i] === 100) {
-        const [r, c] = rc(i);
-        guaranteed.push(`(${r + 1}, ${c + 1})`);
-      }
-    }
-    if (guaranteed.length > 0) {
-      tipText.textContent = `🔥 Найдено 100% золото: открывай ${guaranteed.join(", ")}`;
-      return;
-    }
-
-    const closedProbs = [];
-    for (let i = 0; i < ROWS * COLS; i++) {
-      if (!board[i] && probs[i] > 0) {
-        closedProbs.push({ index: i, prob: probs[i] });
-      }
-    }
-
-    if (closedProbs.length === 0) {
-      tipText.textContent = "Нет доступных клеток с шансом > 0% — проверь отметки или начни новую карту";
-      return;
-    }
-
-    const maxP = Math.max(...closedProbs.map(x => x.prob));
-    const minP = Math.min(...closedProbs.map(x => x.prob));
-    const hasFrameClue = hasActiveFrameClues();
-    const openedCount = board.filter(Boolean).length;
-
-    // 2. If there is an active gold-frame clue or 3+ gold found,
-    // prioritize the highest probability cells dynamically.
-    if (maxP > minP && (hasFrameClue || goldFound >= 3)) {
-      const bestCells = closedProbs
-        .filter(x => x.prob === maxP)
-        .map(x => {
-          const [r, c] = rc(x.index);
-          return `(${r + 1}, ${c + 1})`;
-        });
-
-      const prefix = hasFrameClue
-        ? `✨ Рамка сузила круг — лучший шанс (${maxP}%):`
-        : `🎯 Добиваем золото — лучший шанс (${maxP}%):`;
-
-      if (bestCells.length <= 4) {
-        tipText.textContent = `${prefix} открой ${bestCells.join(", ")}`;
-      } else {
-        tipText.textContent = `${prefix} открой ${bestCells.slice(0, 3).join(", ")} (всего ${bestCells.length} клеток)`;
-      }
-      return;
-    }
-
-    // 3. Follow the selected scheme while no frame clue is forcing a narrower search
+    // 1. Follow the selected scheme strictly step-by-step (static order)
     if (scheme.points.length > 0) {
       for (let i = 0; i < scheme.points.length; i++) {
         const [r, c] = scheme.points[i];
         const cellIdx = idx(r - 1, c - 1);
-        if (!board[cellIdx] && probs[cellIdx] > 0) {
+        if (!board[cellIdx]) {
           tipText.textContent = `Иди по схеме: открой следующую точку #${i + 1} — (${r}, ${c})`;
           return;
         }
       }
+      tipText.textContent = "Все точки схемы открыты — добивай оставшееся золото по процентам на поле";
+      return;
     }
 
-    // 4. Free mode or scheme finished: suggest cells with the highest probability
-    const topCells = closedProbs
-      .filter(x => x.prob === maxP)
-      .slice(0, 4)
-      .map(x => {
-        const [r, c] = rc(x.index);
-        return `(${r + 1}, ${c + 1})`;
-      });
-
-    if (maxP === minP) {
-      tipText.textContent = `Шансы в доступных клетках равны (${maxP}%): можно открыть ${topCells.slice(0, 3).join(", ")}`;
-    } else {
-      tipText.textContent = `Лучший шанс (${maxP}%): открой ${topCells.join(", ")}`;
-    }
+    // 2. Free mode (no scheme)
+    tipText.textContent = "Свободный режим: открывай клетки как хочешь";
   }
 
   function isCandidateStateValid(index, candidateState) {
