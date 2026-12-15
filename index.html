@@ -283,18 +283,33 @@
     animation: gold100Pulse 1.35s ease-in-out infinite;
   }
 
+  /* Синхронная пульсация янтарно-золотых и приглушённо-жёлтых подсказок */
   .cell.frame-clue-pulse {
-    will-change: box-shadow, border-color;
-    animation: subtleGoldPulse 2.1s ease-in-out infinite;
+    will-change: box-shadow, border-color, background-color;
+    animation: amberCluePulse 2.2s ease-in-out infinite;
   }
 
   .cell.frame-clue-pulse:not(.best-100) {
-    border-color: rgba(245, 158, 11, 0.65);
-    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.72);
+    background: rgba(245, 158, 11, 0.13);
   }
 
   .cell.frame-clue-pulse:not(.best-100) .prob-text {
-    color: #fcd34d;
+    color: #fbbf24;
+  }
+
+  .cell.frame-clue-pulse-pale {
+    will-change: box-shadow, border-color, background-color;
+    animation: paleYellowPulse 2.2s ease-in-out infinite;
+  }
+
+  .cell.frame-clue-pulse-pale:not(.best-100) {
+    border-color: rgba(234, 179, 8, 0.56);
+    background: rgba(234, 179, 8, 0.1);
+  }
+
+  .cell.frame-clue-pulse-pale:not(.best-100) .prob-text {
+    color: #fde047;
   }
 
   @keyframes gold100Pulse {
@@ -310,22 +325,36 @@
     }
   }
 
-  @keyframes subtleGoldPulse {
+  @keyframes amberCluePulse {
     0%, 100% {
-      border-color: rgba(245, 158, 11, 0.42);
-      background: rgba(245, 158, 11, 0.08);
-      box-shadow: inset 0 0 6px rgba(245, 158, 11, 0.08), 0 0 6px rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.52);
+      background: rgba(245, 158, 11, 0.09);
+      box-shadow: inset 0 0 7px rgba(245, 158, 11, 0.1), 0 0 7px rgba(245, 158, 11, 0.16);
     }
     50% {
       border-color: #fbbf24;
-      background: rgba(245, 158, 11, 0.22);
-      box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.3), 0 0 20px rgba(245, 158, 11, 0.48);
+      background: rgba(245, 158, 11, 0.23);
+      box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.32), 0 0 22px rgba(245, 158, 11, 0.5);
+    }
+  }
+
+  @keyframes paleYellowPulse {
+    0%, 100% {
+      border-color: rgba(234, 179, 8, 0.46);
+      background: rgba(234, 179, 8, 0.08);
+      box-shadow: inset 0 0 5px rgba(253, 224, 71, 0.06), 0 0 4px rgba(234, 179, 8, 0.08);
+    }
+    50% {
+      border-color: rgba(253, 224, 71, 0.68);
+      background: rgba(234, 179, 8, 0.13);
+      box-shadow: inset 0 0 9px rgba(253, 224, 71, 0.12), 0 0 8px rgba(234, 179, 8, 0.15);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .cell.best-100,
-    .cell.frame-clue-pulse {
+    .cell.frame-clue-pulse,
+    .cell.frame-clue-pulse-pale {
       animation: none;
     }
     .cell.best-100 {
@@ -489,6 +518,14 @@
     box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
   }
 
+  #scheme-label {
+    text-align: center;
+  }
+
+  .scheme-paren-break {
+    display: inline;
+  }
+
   /* SEO info block (visually hidden until garland toggle, kept in DOM & indexed) */
   .seo-info {
     margin-top: 14px;
@@ -498,6 +535,9 @@
     line-height: 1.5;
     color: #94a3b8;
     display: none;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
   }
 
   .seo-info.open {
@@ -527,6 +567,7 @@
     border-radius: 11px;
     padding: 10px 12px;
     margin-bottom: 8px;
+    min-width: 0;
   }
 
   .seo-label {
@@ -556,6 +597,10 @@
     padding-left: 18px;
   }
 
+  .seo-steps li {
+    min-width: 0;
+  }
+
   .seo-steps li + li {
     margin-top: 5px;
   }
@@ -566,14 +611,21 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
   }
 
   .seo-modes li {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    align-items: center;
-    column-gap: 8px;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 10px;
+    min-width: 0;
+  }
+
+  .seo-modes li > span:last-child {
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
   }
 
   .mode-pill {
@@ -586,8 +638,9 @@
     padding: 2px 6px;
     white-space: nowrap;
     text-align: center;
-    justify-self: stretch;
-    line-height: 1.2;
+    width: 100%;
+    line-height: 1.25;
+    margin-top: 1px;
   }
 
   .seo-kbd {
@@ -803,7 +856,7 @@
   }
 
   /* ==================== MOBILE ADAPTATION ==================== */
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
     body {
       padding: 10px 8px;
       justify-content: flex-start;
@@ -929,6 +982,22 @@
       gap: 6px;
     }
 
+    .btn-scheme {
+      min-height: 52px;
+    }
+
+    #scheme-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.3;
+      gap: 1px;
+    }
+
+    .scheme-paren-break {
+      display: block;
+    }
+
     /* Hide desktop keyboard shortcut hints on mobile */
     .key-cap,
     .kbd-hint,
@@ -982,6 +1051,15 @@
 
     .opt-desc {
       font-size: 11.5px;
+    }
+
+    .seo-block {
+      padding: 9px 10px;
+    }
+
+    .seo-modes li {
+      grid-template-columns: 76px minmax(0, 1fr);
+      column-gap: 8px;
     }
   }
 
@@ -1043,7 +1121,7 @@
     padding: 0 8px;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
     .bottom-note {
       font-size: 10px;
       margin-top: 8px;
@@ -1059,7 +1137,7 @@
     padding: 0 12px;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
     .garland-footnote {
       font-size: 9px;
       margin-top: 3px;
@@ -1075,6 +1153,11 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .seo-ref-line > span:first-child {
+    min-width: 0;
   }
 
   .ref-code {
@@ -1091,6 +1174,7 @@
     -webkit-user-select: text;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
     outline: none;
+    max-width: 100%;
   }
 
   .ref-code:hover {
@@ -1191,7 +1275,7 @@
 
     <div class="tip-bar" id="tip-bar">
       <span>🎄</span>
-      <span id="tip-text">Иди по схеме: открой следующую точку #1 — (1, 2)</span>
+      <span id="tip-text">Иди по схеме: открой следующую точку #1 — (2, 3)</span>
     </div>
 
     <div class="controls-row">
@@ -1388,23 +1472,24 @@
   const ROWS = 5;
   const COLS = 6;
   const TOTAL_GOLD = 4;
+  const AUTO_RESET_DELAY_MS = 3500;
 
   const SCHEMES = [
     {
       name: "Схема 100% покрытия: Вариант А (8 ходов • 30/30)",
-      points: [[1,2], [1,5], [3,1], [2,3], [4,4], [3,6], [5,2], [5,5]]
+      points: [[2,3], [4,4], [1,2], [3,1], [5,2], [1,5], [3,6], [5,5]]
     },
     {
       name: "Схема 100% покрытия: Вариант Б (8 ходов • 30/30)",
-      points: [[1,2], [1,5], [3,1], [4,3], [2,4], [3,6], [5,2], [5,5]]
+      points: [[2,4], [4,3], [1,2], [3,1], [5,2], [1,5], [3,6], [5,5]]
     },
     {
       name: "Схема 100% покрытия: Вариант В (8 ходов • 30/30)",
-      points: [[1,2], [1,5], [3,1], [3,3], [3,4], [3,6], [5,2], [5,5]]
+      points: [[3,3], [3,4], [1,2], [3,1], [5,2], [1,5], [3,6], [5,5]]
     },
     {
       name: "Конная тактика (6 ходов • 26/30)",
-      points: [[1,2], [3,1], [4,3], [2,4], [3,6], [5,5]]
+      points: [[2,4], [4,3], [1,2], [3,1], [3,6], [5,5]]
     },
     {
       name: "Классика 2,2 (4 хода • 3×3)",
@@ -1439,6 +1524,24 @@
     if (c > 0) res.push(idx(r, c - 1));
     if (c < COLS - 1) res.push(idx(r, c + 1));
     return res;
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatSchemeLabelHtml(name) {
+    const parenIdx = name.indexOf("(");
+    if (parenIdx === -1) {
+      return escapeHtml(name);
+    }
+    const before = name.slice(0, parenIdx).trimEnd();
+    const parenPart = name.slice(parenIdx);
+    return `${escapeHtml(before)} <span class="scheme-paren-break">${escapeHtml(parenPart)}</span>`;
   }
 
   function toggleSeoBlock() {
@@ -1491,6 +1594,11 @@
   }
 
   function calculateProbabilities() {
+    const hasAnyOpened = board.some(Boolean);
+    if (!hasAnyOpened) {
+      return Array(ROWS * COLS).fill(13);
+    }
+
     const knownGold = [];
     const forbidden = new Set();
     const frameCenters = [];
@@ -1600,6 +1708,14 @@
       for (const c of candidates) {
         probs[c] = Math.round((hitCounts[c] / validCombos) * 100);
       }
+
+      // If two closed cells both round to 51%, show 50% on them
+      const fiftyOneIndices = candidates.filter(c => probs[c] === 51);
+      if (fiftyOneIndices.length >= 2) {
+        for (const c of fiftyOneIndices) {
+          probs[c] = 50;
+        }
+      }
     }
 
     return probs;
@@ -1646,13 +1762,13 @@
     document.getElementById("gold-counter").textContent = `Золото: ${goldFound} / ${TOTAL_GOLD}`;
 
     const scheme = SCHEMES[currentSchemeIdx];
-    document.getElementById("scheme-label").textContent = scheme.name;
+    document.getElementById("scheme-label").innerHTML = formatSchemeLabelHtml(scheme.name);
 
     const schemeMap = new Map();
     scheme.points.forEach(([r, c], i) => {
       schemeMap.set(idx(r - 1, c - 1), i + 1);
     });
-    const frameClueCandidates = getFrameClueCandidateSet(probs);
+    const frameClueSets = getFrameClueCandidateSets(probs);
 
     const grid = document.getElementById("grid");
     grid.innerHTML = "";
@@ -1690,7 +1806,11 @@
           if (stepNum) cell.classList.add("scheme-target");
           if (p === 100) cell.classList.add("best-100");
           else if (p === 0) cell.classList.add("zero-prob");
-          if (frameClueCandidates.has(index)) cell.classList.add("frame-clue-pulse");
+          if (frameClueSets.primary.has(index)) {
+            cell.classList.add("frame-clue-pulse");
+          } else if (frameClueSets.secondary.has(index)) {
+            cell.classList.add("frame-clue-pulse-pale");
+          }
         }
 
         if (stepNum && !st) {
@@ -1743,9 +1863,6 @@
   }
 
   function scoreDynamicCandidate(cellIndex, prob, probs) {
-    // Score closed cells with prob > 0 for dynamic recommendations:
-    // 1) Higher gold probability is primary
-    // 2) Prefer cells that cover more unopened/unknown neighbors or sit near higher-prob neighbors
     const neigh = getCrossNeighbors(cellIndex);
     let unknownNeigh = 0;
     let maxNeighProb = 0;
@@ -1762,8 +1879,10 @@
     return board.some(st => st === "frame" || st === "gold-frame");
   }
 
-  function getFrameClueCandidateSet(probs) {
-    const set = new Set();
+  function getFrameClueCandidateSets(probs) {
+    const primary = new Set();
+    const secondary = new Set();
+
     for (let i = 0; i < ROWS * COLS; i++) {
       const st = board[i];
       if (st === "frame" || st === "gold-frame") {
@@ -1771,16 +1890,20 @@
         const alreadyHasGoldNeighbor = neigh.some(
           n => board[n] === "gold" || board[n] === "gold-frame"
         );
-        if (!alreadyHasGoldNeighbor) {
-          for (const n of neigh) {
-            if (!board[n] && probs[n] > 0) {
-              set.add(n);
-            }
+        const targetSet = alreadyHasGoldNeighbor ? secondary : primary;
+        for (const n of neigh) {
+          if (!board[n] && probs[n] > 0) {
+            targetSet.add(n);
           }
         }
       }
     }
-    return set;
+
+    for (const idxItem of primary) {
+      secondary.delete(idxItem);
+    }
+
+    return { primary, secondary };
   }
 
   function updateTip(probs, scheme, goldFound) {
@@ -1816,7 +1939,6 @@
   function isCandidateStateValid(index, candidateState) {
     const neigh = getCrossNeighbors(index);
 
-    // A no-frame state ('miss' or 'gold') is impossible if any orthogonal neighbor already has gold
     if (candidateState === "miss" || candidateState === "gold") {
       const hasKnownGoldNeighbor = neigh.some(
         n => board[n] === "gold" || board[n] === "gold-frame"
@@ -1826,7 +1948,6 @@
       }
     }
 
-    // A chest state ('gold' or 'gold-frame') is impossible if any orthogonal neighbor has a white frame ('miss')
     if (candidateState === "gold" || candidateState === "gold-frame") {
       const hasWhiteFrameNeighbor = neigh.some(n => board[n] === "miss");
       if (hasWhiteFrameNeighbor) {
@@ -1867,7 +1988,6 @@
 
     let valid = true;
 
-    // 1. Cannot exceed TOTAL_GOLD (and if all gold is found, no frame can remain unsatisfied)
     if (knownGold.length > TOTAL_GOLD) {
       valid = false;
     }
@@ -1883,7 +2003,6 @@
       }
     }
 
-    // 2. Known gold cannot sit on a forbidden cell
     if (valid) {
       for (const g of knownGold) {
         if (forbidden.has(g)) {
@@ -1893,7 +2012,6 @@
       }
     }
 
-    // 3. Every frame cell must have at least one possible/known gold neighbor
     if (valid) {
       const knownGoldSet = new Set(knownGold);
       for (const fc of frameCenters) {
@@ -1909,7 +2027,6 @@
       }
     }
 
-    // 4. Remaining candidates must be enough for remaining gold and satisfy all frame requirements
     if (valid) {
       const remGold = TOTAL_GOLD - knownGold.length;
       if (remGold > 0) {
@@ -1971,10 +2088,10 @@
     const [r, c] = rc(index);
     document.getElementById("modal-title").textContent = `Клетка (${r + 1}, ${c + 1}) — что выпало?`;
 
-    const opt1 = document.getElementById("opt-1"); // miss
-    const opt2 = document.getElementById("opt-2"); // frame
-    const opt3 = document.getElementById("opt-3"); // gold
-    const opt4 = document.getElementById("opt-4"); // gold-frame
+    const opt1 = document.getElementById("opt-1");
+    const opt2 = document.getElementById("opt-2");
+    const opt3 = document.getElementById("opt-3");
+    const opt4 = document.getElementById("opt-4");
 
     [opt1, opt2, opt3, opt4].forEach(el => {
       const st = el.dataset.state;
@@ -2014,7 +2131,7 @@
     if (goldFound >= TOTAL_GOLD) {
       autoResetTimer = setTimeout(() => {
         resetBoard();
-      }, 1200);
+      }, AUTO_RESET_DELAY_MS);
     }
   }
 
