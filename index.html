@@ -1509,6 +1509,82 @@
   let selectedCellIdx = null;
   let autoResetTimer = null;
   let lastProbs = Array(ROWS * COLS).fill(13);
+  const STORAGE_KEY = "turbovik_sz_state_v1";
+  let autoResetAt = null;
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+
+      const validStates = new Set([null, "miss", "frame", "gold", "gold-frame"]);
+
+      if (Array.isArray(saved.board) && saved.board.length === ROWS * COLS) {
+        if (saved.board.every(v => validStates.has(v))) {
+          board = saved.board;
+        }
+      }
+
+      if (Array.isArray(saved.history)) {
+        history = saved.history
+          .filter(snap => Array.isArray(snap) && snap.length === ROWS * COLS && snap.every(v => validStates.has(v)))
+          .map(snap => [...snap]);
+      }
+
+      if (
+        Number.isInteger(saved.currentSchemeIdx) &&
+        saved.currentSchemeIdx >= 0 &&
+        saved.currentSchemeIdx < SCHEMES.length
+      ) {
+        currentSchemeIdx = saved.currentSchemeIdx;
+      }
+
+      if (typeof saved.autoResetAt === "number" && Number.isFinite(saved.autoResetAt)) {
+        autoResetAt = saved.autoResetAt;
+      }
+    } catch (_) {
+      // Игнорируем ошибки доступа к localStorage (например, приватный режим или битый JSON)
+    }
+  }
+
+  function saveState() {
+    try {
+      const payload = {
+        board,
+        history,
+        currentSchemeIdx,
+        autoResetAt
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // Игнорируем переполнение квоты или запрет хранилища
+    }
+  }
+
+  function scheduleAutoReset(delayMs = AUTO_RESET_DELAY_MS) {
+    if (autoResetTimer) {
+      clearTimeout(autoResetTimer);
+      autoResetTimer = null;
+    }
+    autoResetAt = Date.now() + delayMs;
+    saveState();
+    autoResetTimer = setTimeout(() => {
+      resetBoard();
+    }, delayMs);
+  }
+
+  function clearAutoReset() {
+    if (autoResetTimer) {
+      clearTimeout(autoResetTimer);
+      autoResetTimer = null;
+    }
+    if (autoResetAt !== null) {
+      autoResetAt = null;
+      saveState();
+    }
+  }
 
   function idx(r, c) {
     return r * COLS + c;
@@ -2119,31 +2195,25 @@
 
   function applyState(newState) {
     if (selectedCellIdx === null) return;
-    if (autoResetTimer) {
-      clearTimeout(autoResetTimer);
-      autoResetTimer = null;
-    }
+    clearAutoReset();
 
     history.push([...board]);
     board[selectedCellIdx] = newState;
+    saveState();
     closeModal();
     render();
 
     const goldFound = board.filter(s => s === "gold" || s === "gold-frame").length;
     if (goldFound >= TOTAL_GOLD) {
-      autoResetTimer = setTimeout(() => {
-        resetBoard();
-      }, AUTO_RESET_DELAY_MS);
+      scheduleAutoReset(AUTO_RESET_DELAY_MS);
     }
   }
 
   function undo() {
-    if (autoResetTimer) {
-      clearTimeout(autoResetTimer);
-      autoResetTimer = null;
-    }
+    clearAutoReset();
     if (history.length === 0) return;
     board = history.pop();
+    saveState();
     render();
   }
 
@@ -2152,8 +2222,10 @@
       clearTimeout(autoResetTimer);
       autoResetTimer = null;
     }
+    autoResetAt = null;
     history = [];
     board = Array(ROWS * COLS).fill(null);
+    saveState();
     render();
   }
 
@@ -2188,6 +2260,7 @@
   document.getElementById("btn-scheme").addEventListener("click", (e) => {
     e.currentTarget.blur();
     currentSchemeIdx = (currentSchemeIdx + 1) % SCHEMES.length;
+    saveState();
     render();
   });
 
@@ -2207,8 +2280,22 @@
     }
   });
 
+  loadSavedState();
   buildEffects();
   render();
+
+  const goldFoundOnLoad = board.filter(s => s === "gold" || s === "gold-frame").length;
+  if (goldFoundOnLoad >= TOTAL_GOLD && typeof autoResetAt === "number") {
+    const remaining = autoResetAt - Date.now();
+    if (remaining <= 0) {
+      resetBoard();
+    } else {
+      scheduleAutoReset(remaining);
+    }
+  } else if (autoResetAt !== null) {
+    autoResetAt = null;
+    saveState();
+  }
 
   // Copy referral code on click (Telegram monospace style) inside garland FAQ block
   (function initReferralCopy() {
